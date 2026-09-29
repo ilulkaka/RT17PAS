@@ -38,6 +38,11 @@ $(document).ready(function () {
 
     $("#periode_awal").on("change", function () {
         $("#periode_akhir").val($(this).val());
+        hitungJumlahBulan();
+    });
+
+    $("#periode_akhir").on("change", function () {
+        hitungJumlahBulan();
     });
 
     $("#add_iuran").on("click", function () {
@@ -297,4 +302,31 @@ function loadTable(tahun, blok1) {
         scrollX: true, // agar bisa scroll ke kanan
         ordering: false,
     });
+}
+
+function hitungJumlahBulan() {
+    let periodeAwal = $("#periode_awal").val();
+    let periodeAkhir = $("#periode_akhir").val();
+    let nominal = $("#nominal").val();
+
+    if (!periodeAwal || !periodeAkhir) {
+        $("#jml_bulan").val("");
+        return;
+    }
+
+    let [tahunAwal, bulanAwal] = periodeAwal.split("-").map(Number);
+    let [tahunAkhir, bulanAkhir] = periodeAkhir.split("-").map(Number);
+
+    let jumlahBulan =
+        (tahunAkhir - tahunAwal) * 12 + (bulanAkhir - bulanAwal) + 1;
+
+    // Jika periode akhir lebih kecil dari periode awal
+    if (jumlahBulan <= 0) {
+        $("#jml_bulan").val("");
+        return;
+    }
+
+    $("#jml_bulan").val(jumlahBulan);
+    $("#i_total").val(jumlahBulan * nominal);
+    $("#cou").html(jumlahBulan + "bln");
 }

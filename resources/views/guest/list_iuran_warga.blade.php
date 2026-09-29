@@ -42,7 +42,7 @@
 
                         <div class="col-lg-2 col-md-3 col-sm-3 mb-2 d-flex">
                             <button class="btn btn-cari mr-2 w-100" id="btn_reload">
-                                <i class="fa fa-search"></i>
+                                <i class="fa fa-search"> Cari</i>
                             </button>
 
                             {{-- <button class="btn btn-danger w-100 ml-2" id="btn_pdf" name="btn_pdf">

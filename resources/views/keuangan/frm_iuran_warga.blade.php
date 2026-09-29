@@ -83,29 +83,40 @@
                     </div>
 
                     <div class="modal-body">
-                        <div class="form-group">
-                            <label for="periode_awal">Tgl Bayar</label>
-                            <input type="date" class="form-control" name="tgl_bayar" id="tgl_bayar"
-                                value="{{ date('Y-m-d') }}" required>
+                        <div class="row">
+                            <div class="form-group col-md-8 g-2">
+                                <strong>Tgl Bayar</strong>
+                                <input type="date" class="form-control" name="tgl_bayar" id="tgl_bayar"
+                                    value="{{ date('Y-m-d') }}" required>
+                            </div>
+                            <div class="form-group col-md-4 g-2">
+                                <strong>Blok</strong>
+                                <input type="text" class="form-control" name="blok" id="blok"
+                                    placeholder="A00/00" maxlength="6" required>
+                            </div>
                         </div>
-                        <div class="form-group">
-                            <label for="periode_awal">Blok</label>
-                            <input type="text" class="form-control" name="blok" id="blok" placeholder="A00/00"
-                                maxlength="6" required>
+                        <div class="row">
+                            <div class="form-group col-md-6 g-2">
+                                <strong>Periode Awal</strong>
+                                <input type="month" class="form-control" name="periode_awal" id="periode_awal" required>
+                            </div>
+                            <div class="form-group col-md-6 g-2">
+                                <strong>Periode Akhir</strong>
+                                <input type="month" class="form-control" name="periode_akhir" id="periode_akhir" required>
+                            </div>
                         </div>
-                        <div class="form-group">
-                            <label for="periode_awal">Periode Awal</label>
-                            <input type="month" class="form-control" name="periode_awal" id="periode_awal" required>
+                        <div class="row">
+                            <div class="form-group col-md-6 g-2">
+                                <strong>Nominal</strong>
+                                <input type="number" class="form-control" name="nominal" id="nominal" value="15000"
+                                    required>
+                            </div>
+                            <div class="form-group col-md-6 g-2">
+                                <strong>Total <span id="cou" style="color: red; text-align:right"></span></strong>
+                                <input type="text" class="form-control" name="i_total" id="i_total">
+                            </div>
                         </div>
-                        <div class="form-group">
-                            <label for="periode_akhir">Periode Akhir</label>
-                            <input type="month" class="form-control" name="periode_akhir" id="periode_akhir" required>
-                        </div>
-                        <div class="form-group">
-                            <label for="periode_akhir">Nominal</label>
-                            <input type="number" class="form-control" name="nominal" id="nominal" value="15000"
-                                required>
-                        </div>
+                        <input type="hidden" class="form-control" name="jml_bulan" id="jml_bulan">
                     </div>
 
                     <div class="modal-footer">

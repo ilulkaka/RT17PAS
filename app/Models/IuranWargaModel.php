@@ -16,6 +16,7 @@ class IuranWargaModel extends Model
         'periode',
         'nominal',
         'inputor',
-        'tgl_bayar'
+        'tgl_bayar',
+        'id_lpj'
     ];
 }
