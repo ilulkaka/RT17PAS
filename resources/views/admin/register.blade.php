@@ -1,221 +1,210 @@
-@section('plugins.Select2', true)
 @extends('layout.app')
+@section('plugins.Select2', true)
 
-{{-- Customize layout sections --}}
-
-
-@section('content_header_title', 'User Registration')
-
-
-{{-- Content body: main page content --}}
+@section('content_header_title', 'Registrasi Akses')
+@section('content_header_subtitle', 'Kelola Department, Permission, dan Role')
 
 @section('content_body')
     <div class="row">
         <div class="col-md-12">
             <div class="card">
-                <div class="card-header">
+                <div class="card-header card-color-list">
                     <h3 class="card-title">
-                        <i class="fas fa-user"> Department Register</i>
+                        <i class="fas fa-building"></i>
+                        <span>Department Register</span>
                     </h3>
-                    <button class="btn btn-tambah float-right" id="btn-add-dept"><i class="fas fa-plus"></i></button>
-                </div><!-- /.card-header -->
-
-                <div class="card-body table-responsive p-0">
-                    <table class="table table-bordered table-hover text-nowrap" id="tb_dept">
-                        <thead>
-                            <tr>
-                                <th style="width: 5%;">ID</th>
-                                <th>Dept</th>
-                                <th>Group</th>
-                                <th>Section</th>
-                                <th style="width: 10%">Action</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-
-                        </tbody>
-                        <tfoot>
-
-                        </tfoot>
-                    </table>
+                    <button type="button" class="btn btn-tambah btn-sm" id="btn-add-dept">
+                        <i class="fas fa-plus mr-1"></i> Tambah
+                    </button>
                 </div>
-                <br>
+
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover text-nowrap" id="tb_dept" style="width:100%;">
+                            <thead>
+                                <tr>
+                                    <th style="width: 6%;">ID</th>
+                                    <th>Dept</th>
+                                    <th>Group</th>
+                                    <th>Section</th>
+                                    <th style="width: 12%">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
 
     <div class="row">
-        <div class="col-md-6">
+        <div class="col-lg-6">
             <div class="card">
-                <div class="card-header">
+                <div class="card-header card-color-list">
                     <h3 class="card-title">
-                        <i class="fas fa-user"> Permissions Register</i>
-
+                        <i class="fas fa-lock"></i>
+                        <span>Permissions Register</span>
                     </h3>
-                    <button class="btn btn-tambah float-right" id="btn-add-permit"><i class="fas fa-plus"></i></button>
-                </div><!-- /.card-header -->
+                    <button type="button" class="btn btn-tambah btn-sm" id="btn-add-permit">
+                        <i class="fas fa-plus mr-1"></i> Tambah
+                    </button>
+                </div>
 
-                <div class="card-body table-responsive p-0">
-                    <table class="table table-bordered table-hover text-nowrap" id="tb_permission">
-                        <thead>
-                            <tr>
-                                <th style="width: 5%;">ID</th>
-                                <th>Name</th>
-                                <th style="width: 10%">Action</th>
-                            </tr>
-                        </thead>
-                    </table>
-                </div><!-- /.card-body -->
-                <br>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover text-nowrap" id="tb_permission" style="width:100%;">
+                            <thead>
+                                <tr>
+                                    <th style="width: 8%;">ID</th>
+                                    <th>Name</th>
+                                    <th style="width: 16%">Action</th>
+                                </tr>
+                            </thead>
+                        </table>
+                    </div>
+                </div>
             </div>
         </div>
 
-        <div class="col-md-6">
+        <div class="col-lg-6">
             <div class="card">
-                <div class="card-header">
+                <div class="card-header card-color-list">
                     <h3 class="card-title">
-                        <i class="fas fa-user"> Role Register</i>
+                        <i class="fas fa-user-shield"></i>
+                        <span>Role Register</span>
                     </h3>
-                    <button class="btn btn-tambah float-right" id="btn-add-role"><i class="fas fa-plus"></i></button>
-                </div><!-- /.card-header -->
-
-                <div class="card-body table-responsive p-0">
-                    <table class="table table-bordered table-hover text-nowrap" id="tb_role">
-                        <thead>
-                            <tr>
-                                <th style="width: 5%;">ID</th>
-                                <th>Name</th>
-                                <th>Permissions</th>
-                                <th style="width: 10%">Action</th>
-                            </tr>
-                        </thead>
-                    </table>
-                </div><!-- /.card-body -->
-                <br>
-            </div>
-        </div>
-    </div>
-
-
-    <!-- Modal -->
-    <div class="modal fade" id="deptModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
-        <div class="modal-dialog">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h1 class="modal-title fs-5 card-title" id="deptModalLabel">Tambah Department</h1>
-                    <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close"><span
-                            aria-hidden="true">×</span></button>
+                    <button type="button" class="btn btn-tambah btn-sm" id="btn-add-role">
+                        <i class="fas fa-plus mr-1"></i> Tambah
+                    </button>
                 </div>
-                <div class="modal-body">
-                    <form action="" id="frm-dept">
-                        <input type="hidden" name="id_dept" id="id_dept">
-                        <div class="form-group row">
-                            <label for="inputEmail3" class="col-sm-3 col-form-label">Departemen</label>
-                            <div class="col-sm-9">
-                                <input type="text" name="dept" class="form-control" id="dept"
-                                    placeholder="Nama Department" required>
-                            </div>
-                        </div>
-                        <div class="form-group row">
-                            <label for="inputEmail3" class="col-sm-3 col-form-label">Group</label>
-                            <div class="col-sm-9">
-                                <input type="text" name="group" class="form-control" id="group"
-                                    placeholder="Nama Group" required>
-                            </div>
-                        </div>
-                        <div class="form-group row">
-                            <label for="inputEmail3" class="col-sm-3 col-form-label">Section</label>
-                            <div class="col-sm-9">
-                                <input type="text" name="section" class="form-control" id="section"
-                                    placeholder="Nama Section" required>
-                            </div>
-                        </div>
-                        <div class="form-group row">
-                            <label for="inputEmail3" class="col-sm-3 col-form-label">Jenis</label>
-                            <div class="col-sm-6">
-                                <select name="jenis" id="jenis" class="form-control">
-                                    <option value="">Select...</option>
-                                    <option value="DIRECT">DIRECT</option>
-                                    <option value="INDIRECT">INDIRECT</option>
-                                </select>
-                            </div>
-                        </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-keluar" data-bs-dismiss="modal">Close</button>
-                    <button type="submit" class="btn btn-update btn-update">Save changes</button>
-                    </form>
+
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover text-nowrap" id="tb_role" style="width:100%;">
+                            <thead>
+                                <tr>
+                                    <th style="width: 8%;">ID</th>
+                                    <th>Name</th>
+                                    <th>Permissions</th>
+                                    <th style="width: 16%">Action</th>
+                                </tr>
+                            </thead>
+                        </table>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
 
-    <div class="modal fade" id="roleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-lg">
+    <!-- Modal Department -->
+    <div class="modal fade" id="deptModal" tabindex="-1" aria-labelledby="deptModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h1 class="modal-title fs-5 card-title" id="roleModalLabel">Tambah Role</h1>
-                    <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close"><span
-                            aria-hidden="true">×</span></button>
+                    <h5 class="modal-title" id="deptModalLabel">Tambah Department</h5>
+                    <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
                 </div>
-                <div class="modal-body">
-                    <form action="" id="frm-role">
-                        <input type="hidden" name="id_role" id="id_role">
-                        <div class="form-group row">
-                            <label for="inputEmail3" class="col-sm-2 col-form-label">Nama</label>
-                            <div class="col-sm-10">
-                                <input type="text" name="nama" class="form-control" id="inputrole"
-                                    placeholder="Nama Role" required>
-                            </div>
+                <form action="" id="frm-dept">
+                    <input type="hidden" name="id_dept" id="id_dept">
+                    <div class="modal-body">
+                        <div class="form-group">
+                            <label class="form-label-strong" for="dept">Departemen</label>
+                            <input type="text" name="dept" class="form-control" id="dept"
+                                placeholder="Nama Department" required>
                         </div>
-                        <div class="row justify-content-md-center">
-                            <label for="">Permissions</label>
+                        <div class="form-group">
+                            <label class="form-label-strong" for="group">Group</label>
+                            <input type="text" name="group" class="form-control" id="group"
+                                placeholder="Nama Group" required>
                         </div>
-                        <div class="row">
-                            <select name="permit[]" id="permit" multiple="multiple"
-                                class="select2 select2-hidden-accessible" data-placeholder="Pilih Permission"
-                                style="width: 100%;" data-bs-select2-id="7" tabindex="-1" aria-hidden="true">
-
+                        <div class="form-group">
+                            <label class="form-label-strong" for="section">Section</label>
+                            <input type="text" name="section" class="form-control" id="section"
+                                placeholder="Nama Section" required>
+                        </div>
+                        <div class="form-group mb-0">
+                            <label class="form-label-strong" for="jenis">Jenis</label>
+                            <select name="jenis" id="jenis" class="form-control">
+                                <option value="">Pilih...</option>
+                                <option value="DIRECT">DIRECT</option>
+                                <option value="INDIRECT">INDIRECT</option>
                             </select>
                         </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-keluar" data-bs-dismiss="modal">Close</button>
-                    <button type="submit" class="btn btn-update">Save changes</button>
-                    </form>
-                </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-keluar" data-bs-dismiss="modal">Close</button>
+                        <button type="submit" class="btn btn-update px-4">Save changes</button>
+                    </div>
+                </form>
             </div>
         </div>
     </div>
 
-    <div class="modal fade" id="permitModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
-        <div class="modal-dialog">
+    <!-- Modal Role -->
+    <div class="modal fade" id="roleModal" tabindex="-1" aria-labelledby="roleModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h1 class="modal-title fs-5 card-title" id="permitModalLabel">Tambah Permission</h1>
-                    <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close"><span
-                            aria-hidden="true">×</span></button>
+                    <h5 class="modal-title" id="roleModalLabel">Tambah Role</h5>
+                    <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
                 </div>
-                <div class="modal-body">
-                    <form action="" id="frm-permit">
-                        <input type="hidden" name="id_permit" id="id_permit">
-                        <div class="form-group row">
-                            <label for="inputEmail3" class="col-sm-2 col-form-label">Nama</label>
-                            <div class="col-sm-10">
-                                <input type="text" name="nama" class="form-control" id="inputpermit"
-                                    placeholder="Nama Permission" required>
-                            </div>
+                <form action="" id="frm-role">
+                    <input type="hidden" name="id_role" id="id_role">
+                    <div class="modal-body">
+                        <div class="form-group">
+                            <label class="form-label-strong" for="inputrole">Nama Role</label>
+                            <input type="text" name="nama" class="form-control" id="inputrole"
+                                placeholder="Nama Role" required>
                         </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-keluar" data-bs-dismiss="modal">Close</button>
-                    <button type="submit" class="btn btn-update">Save changes</button>
-                    </form>
-                </div>
+                        <div class="form-group mb-0">
+                            <label class="form-label-strong" for="permit">Permissions</label>
+                            <select name="permit[]" id="permit" multiple="multiple"
+                                class="select2 select2-hidden-accessible" data-placeholder="Pilih Permission"
+                                style="width: 100%;" tabindex="-1" aria-hidden="true">
+                            </select>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-keluar" data-bs-dismiss="modal">Close</button>
+                        <button type="submit" class="btn btn-update px-4">Save changes</button>
+                    </div>
+                </form>
             </div>
         </div>
     </div>
 
+    <!-- Modal Permission -->
+    <div class="modal fade" id="permitModal" tabindex="-1" aria-labelledby="permitModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="permitModalLabel">Tambah Permission</h5>
+                    <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <form action="" id="frm-permit">
+                    <input type="hidden" name="id_permit" id="id_permit">
+                    <div class="modal-body">
+                        <div class="form-group mb-0">
+                            <label class="form-label-strong" for="inputpermit">Nama Permission</label>
+                            <input type="text" name="nama" class="form-control" id="inputpermit"
+                                placeholder="Nama Permission" required>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-keluar" data-bs-dismiss="modal">Close</button>
+                        <button type="submit" class="btn btn-update px-4">Save changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
 @stop
 
 @push('css')

@@ -3,35 +3,34 @@
 namespace App\Http\Controllers\api;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 use App\Models\WargaModel;
+use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 class DatasController extends Controller
 {
     public function insWarga(Request $request)
     {
-        // dd($request->all());
-        // dd($request->user()->name);
-        $cekDouble = WargaModel::where('blok', $request->blok)->where('status_warga', 'Tinggal')
+        $blok = strtoupper(trim((string) $request->blok));
+
+        $cekDouble = WargaModel::where('blok', $blok)
+            ->where('status_warga', 'Terdaftar')
             ->count();
 
-            if ($cekDouble > 0) {
-                return
-                [
-                    'success' => false,
-                    'message' => 'Data sudah ada.',
-                ];
-            }
+        if ($cekDouble > 0) {
+            return [
+                'success' => false,
+                'message' => 'Data sudah ada.',
+            ];
+        }
 
         $insWarga = WargaModel::create([
-            'id_warga' => str::uuid(),
+            'id_warga' => (string) Str::uuid(),
             'no_kk' => $request->no_kk,
             'no_ktp' => $request->no_ktp,
             'nama' => $request->nama,
             'alamat_ktp' => $request->alamat,
-            'blok' => $request->blok,
+            'blok' => $blok,
             'jenis_kelamin' => $request->jk,
             'status_tinggal' => $request->status_tinggal,
             'no_telp' => $request->no_telp,
@@ -41,63 +40,46 @@ class DatasController extends Controller
         ]);
 
         if ($insWarga) {
-            return
-            [
+            return [
                 'success' => true,
                 'message' => 'Data berhasil disimpan',
             ];
-        } else {
-            return
-            [
-                'success' => false,
-                'message' => 'Data gagal disimpan',
-            ];
         }
+
+        return [
+            'success' => false,
+            'message' => 'Data gagal disimpan',
+        ];
     }
 
     public function listWarga(Request $request)
     {
         $draw = $request->input('draw');
-        $search = $request->input('search')['value'];
-        $start = (int) $request->input('start');
-        $length = (int) $request->input('length');
+        $search = $request->input('search.value', '');
+        $start = (int) $request->input('start', 0);
+        $length = (int) $request->input('length', 10);
 
-        $tgl_awal = $request->tgl_awal;
-        $tgl_akhir = $request->tgl_akhir;
-        $status_tinggal = $request->status_tinggal;
+        $status_tinggal = $request->input('status_tinggal', 'All');
+        $liststatus = ($status_tinggal === 'All' || !$status_tinggal)
+            ? ['Stay', 'Kontrak', 'Kos', 'Singgah']
+            : [$status_tinggal];
 
-        $liststatus = [];
+        $baseQuery = WargaModel::whereIn('status_tinggal', $liststatus)
+            ->where(function ($q) use ($search) {
+                $q->where('nama', 'like', '%' . $search . '%')
+                    ->orWhere('no_kk', 'like', '%' . $search . '%')
+                    ->orWhere('no_ktp', 'like', '%' . $search . '%')
+                    ->orWhere('blok', 'like', '%' . $search . '%')
+                    ->orWhere('status_tinggal', 'like', '%' . $search . '%');
+            });
 
-        if ($status_tinggal == 'All') {
-            $liststatus = ['Stay', 'Kontrak', 'Kos', 'Singgah'];
-        } else {
-            $liststatus = [$status_tinggal];
-        }
+        $count = (clone $baseQuery)->count();
 
-        $datas = WargaModel::whereIn('status_tinggal',$liststatus)
-        ->where(function ($q) use ($search) {
-                $q
-                    ->where('nama', 'like', '%' . $search . '%')
-                    ->orwhere('no_kk', 'like', '%' . $search . '%')
-                    ->orwhere('no_ktp', 'like', '%' . $search . '%')
-                    ->orwhere('blok', 'like', '%' . $search . '%')
-                    ->orwhere('status_tinggal', 'like', '%' . $search . '%');
-            })
+        $datas = $baseQuery
             ->orderBy('blok', 'asc')
             ->skip($start)
             ->take($length)
             ->get();
-
-        $count = WargaModel::whereIn('status_tinggal',$liststatus)
-        ->where(function ($q) use ($search) {
-            $q
-                ->where('nama', 'like', '%' . $search . '%')
-                ->orwhere('no_kk', 'like', '%' . $search . '%')
-                ->orwhere('no_ktp', 'like', '%' . $search . '%')
-                ->orwhere('blok', 'like', '%' . $search . '%')
-                ->orwhere('status_tinggal', 'like', '%' . $search . '%');
-        })
-            ->count();
 
         return [
             'draw' => $draw,
@@ -107,7 +89,7 @@ class DatasController extends Controller
         ];
     }
 
-    public function edtWarga (Request $request)
+    public function edtWarga(Request $request)
     {
         $edtWarga = WargaModel::where('id_warga', $request->e_id_warga)
             ->update([
@@ -115,25 +97,24 @@ class DatasController extends Controller
                 'no_ktp' => $request->e_no_ktp,
                 'nama' => $request->e_nama,
                 'alamat_ktp' => $request->e_alamat,
-                'blok' => $request->e_blok,
+                'blok' => strtoupper(trim((string) $request->e_blok)),
                 'jenis_kelamin' => $request->e_jk,
                 'status_tinggal' => $request->e_status_tinggal,
                 'no_telp' => $request->e_no_telp,
+                'status_warga' => $request->e_status_warga,
                 'keterangan' => $request->e_keterangan,
             ]);
 
         if ($edtWarga) {
-            return
-            [
+            return [
                 'success' => true,
                 'message' => 'Data berhasil diubah',
             ];
-        } else {
-            return
-            [
-                'success' => false,
-                'message' => 'Data gagal diubah',
-            ];
         }
+
+        return [
+            'success' => false,
+            'message' => 'Data gagal diubah',
+        ];
     }
 }

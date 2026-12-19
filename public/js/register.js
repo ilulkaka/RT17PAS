@@ -21,7 +21,7 @@
                 columnDefs: [{
                         targets: [4],
                         data: null,
-                        defaultContent: "<button class='btn btn-edit'><i class='fa fa-edit'></i></button><button class='btn btn-hapus'><i class='fa fa-trash'></i></button>",
+                        defaultContent: "<div class='d-inline-flex' style='gap:0.35rem;'><button type='button' class='btn btn-sm btn-edit' title='Edit'><i class='fa fa-edit'></i></button><button type='button' class='btn btn-sm btn-hapus' title='Hapus'><i class='fa fa-trash'></i></button></div>",
                         className: 'text-center',
                     }
 
@@ -64,7 +64,7 @@
                 columnDefs: [{
                         targets: [3],
                         data: null,
-                        defaultContent: "<button class='btn btn-edit'><i class='fa fa-edit'></i></button><button class='btn btn-hapus'><i class='fa fa-trash'></i></button>"
+                        defaultContent: "<div class='d-inline-flex' style='gap:0.35rem;'><button type='button' class='btn btn-sm btn-edit' title='Edit'><i class='fa fa-edit'></i></button><button type='button' class='btn btn-sm btn-hapus' title='Hapus'><i class='fa fa-trash'></i></button></div>"
                     }
 
                 ],
@@ -104,7 +104,7 @@
                 columnDefs: [{
                         targets: [2],
                         data: null,
-                        defaultContent: "<button class='btn btn-edit'><i class='fa fa-edit'></i></button><button class='btn btn-hapus'><i class='fa fa-trash'></i></button>"
+                        defaultContent: "<div class='d-inline-flex' style='gap:0.35rem;'><button type='button' class='btn btn-sm btn-edit' title='Edit'><i class='fa fa-edit'></i></button><button type='button' class='btn btn-sm btn-hapus' title='Hapus'><i class='fa fa-trash'></i></button></div>"
                     }
 
                 ],
@@ -435,7 +435,7 @@
                 },
             }).done(function(resp) {
                 if (resp.success) {
-                    var sel = select = document.getElementById('permit');
+                    var sel = document.getElementById('permit');
                     for (var p in resp.data) {
                         var opt = document.createElement('option');
                         opt.value = resp.data[p].id;

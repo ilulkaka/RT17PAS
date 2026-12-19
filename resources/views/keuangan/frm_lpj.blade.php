@@ -1,36 +1,42 @@
 @extends('layout.app')
 @section('plugins.Select2', true)
 
-{{-- Customize layout sections --}}
+@section('content_header_title', 'Entry Laporan Keuangan')
+@section('content_header_subtitle', 'Pencatatan pemasukan & pengeluaran kas RT 17')
 
-@section('content_header_title', 'List Warga')
 @section('content_body')
-
-    <div class="row">
-        <div class="col-md-6">
+    <div class="row justify-content-center">
+        <div class="col-xl-7 col-lg-8 col-md-10">
             <div class="card">
-                <div class="card-header bg-info">
-                    <h4 class="card-title">Form Entry Laporan Keuangan</h4>
+                <div class="card-header rt-header-primary">
+                    <h4 class="card-title">
+                        <i class="fas fa-file-invoice-dollar"></i>
+                        <span>Form Entry Laporan Keuangan (LPJ)</span>
+                    </h4>
                 </div>
                 <form id="frm_felk">
                     @csrf
                     <div class="card-body">
-                        <div class="form-row">
-                            <div class="form-group col-md-12">
-                                <strong>Tgl Transaksi</strong>
-                                <input type="date" class="form-control rounded-0" name="tgl_transaksi" id="tgl_transaksi"
-                                    required>
+                        <div class="row">
+                            <div class="form-group col-md-6">
+                                <label class="form-label-strong" for="tgl_transaksi">Tanggal Transaksi</label>
+                                <input type="date" class="form-control" name="tgl_transaksi" id="tgl_transaksi"
+                                    value="{{ date('Y-m-d') }}" required>
                             </div>
-                            {{-- <div class="form-group col-md-12">
-                                <strong>No KTP</strong>
-                                <input type="text" class="form-control rounded-0" name="no_ktp" id="no_ktp"
-                                    placeholder="Nomer Kartu Tanda Penduduk" required pattern="\d+"
-                                    title="Hanya angka yang diperbolehkan">
-                            </div> --}}
+
+                            <div class="form-group col-md-6">
+                                <label class="form-label-strong" for="jenis">Jenis Transaksi</label>
+                                <select name="jenis" id="jenis" class="form-control" required>
+                                    <option value="">Pilih Jenis...</option>
+                                    <option value="Masuk">Masuk</option>
+                                    <option value="Keluar">Keluar</option>
+                                </select>
+                            </div>
+
                             <div class="form-group col-md-12">
-                                <strong>Deskripsi</strong>
-                                <input class="form-control rounded-0" list="list_deskripsi" id="deskripsi" name="deskripsi"
-                                    placeholder="Ketik atau pilih...">
+                                <label class="form-label-strong" for="deskripsi">Deskripsi</label>
+                                <input class="form-control" list="list_deskripsi" id="deskripsi" name="deskripsi"
+                                    placeholder="Ketik atau pilih deskripsi transaksi..." required>
                                 <datalist id="list_deskripsi">
                                     <option value="Iuran Warga">
                                     <option value="Gaji Penarik Sampah">
@@ -38,47 +44,43 @@
                                 </datalist>
                             </div>
 
-                            <div class="form-group col-md-12">
-                                <strong>Jenis</strong>
-                                <select name="jenis" id="jenis" class="form-control rounded-0" required>
-                                    <option value="">Pilih...</option>
-                                    <option value="Masuk">Masuk</option>
-                                    <option value="Keluar">Keluar</option>
-                                </select>
+                            <div class="form-group col-md-6">
+                                <label class="form-label-strong" for="nominal">Nominal (Rp)</label>
+                                <input type="number" class="form-control" name="nominal" id="nominal"
+                                    placeholder="Contoh: 150000" min="0" required>
                             </div>
-                            <div class="form-group col-md-12">
-                                <strong>Nominal</strong>
-                                <input type="number" class="form-control rounded-0" name="nominal" id="nominal" required>
+
+                            <div class="form-group col-md-6">
+                                <label class="form-label-strong" for="pic">PIC</label>
+                                <input type="text" class="form-control" name="pic" id="pic"
+                                    placeholder="Penanggung jawab (opsional)">
                             </div>
-                            <div class="form-group col-md-12">
-                                <strong>PIC</strong>
-                                <input type="text" class="form-control rounded-0" name="pic" id="pic">
-                            </div>
-                            <div class="form-group col-md-12">
-                                <strong>Keterangan</strong>
-                                <textarea name="keterangan" id="keterangan" cols="60" rows="2" class="form-control rounded-0"
-                                    placeholder="Isi keterangan jika ada."></textarea>
+
+                            <div class="form-group col-md-12 mb-0">
+                                <label class="form-label-strong" for="keterangan">Keterangan</label>
+                                <textarea name="keterangan" id="keterangan" rows="3" class="form-control"
+                                    placeholder="Tambahkan catatan atau rincian transaksi jika ada..."></textarea>
                             </div>
                         </div>
-
                     </div>
-                    <div class="card-footer d-flex justify-content-between gap-2">
-                        <button type="button" class="btn btn-keluar col-md-6" id="btn_list_lpj">List Keuangan</button>
-                        <button type="submit" class="btn btn-update btn-flat col-md-6" id="btn_submit">Save</button>
+                    <div class="card-footer d-flex justify-content-between align-items-center flex-wrap" style="gap: 0.75rem;">
+                        <button type="button" class="btn btn-keluar" id="btn_list_lpj">
+                            <i class="fas fa-list mr-1"></i> Lihat List LPJ
+                        </button>
+                        <button type="submit" class="btn btn-update px-4" id="btn_submit">
+                            <i class="fas fa-save mr-1"></i> Save
+                        </button>
                     </div>
-
                 </form>
             </div>
         </div>
     </div>
-
 @stop
 
 @push('css')
     <link href="{{ asset('css/select2.css') }}" rel="stylesheet">
 @endpush
 
-{{-- Push extra scripts --}}
 @push('js')
     <script src="{{ asset('js/frm_lpj.js') }}"></script>
 @endpush

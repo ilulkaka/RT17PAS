@@ -30,7 +30,9 @@ function getListLpj (){
                 type: "GET",
                 beforeSend: function(xhr) {
                     $("#btn_reload").attr("disabled", true);
-                    xhr.setRequestHeader("Authorization", "Bearer " + key);
+                    if (key) {
+                        xhr.setRequestHeader("Authorization", "Bearer " + key);
+                    }
                 },
                 data: function(d) {
                     d.tgl_awal = $("#tgl_awal").val();
@@ -68,12 +70,18 @@ function getListLpj (){
                 {
                     data: 'jenis',
                     name: 'jenis',
-                    className: 'text-left',
+                    className: 'text-center',
+                    render: function(data) {
+                        if (data === 'Masuk') {
+                            return '<span class="rt-badge rt-badge-success"><i class="fas fa-arrow-down"></i> Masuk</span>';
+                        }
+                        return '<span class="rt-badge rt-badge-danger"><i class="fas fa-arrow-up"></i> Keluar</span>';
+                    }
                 },
                 {
                     data: 'nominal',
                     name: 'nominal',
-                    className: 'text-left',
+                    className: 'text-right',
                     render: function(data, type, row) {
                         return 'Rp ' + parseFloat(data).toLocaleString('id-ID', { 
                             minimumFractionDigits: 2, 

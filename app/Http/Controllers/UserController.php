@@ -3,46 +3,30 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Session;
 
 class UserController extends Controller
 {
-    public function authenticate(Request $request)//: RedirectResponse
+    public function authenticate(Request $request)
     {
-        $credentials = $request->validate([
+        $request->validate([
             'nik' => ['required'],
             'password' => ['required'],
-
         ]);
 
         if (Auth::attempt(['nik' => $request->nik, 'password' => $request->password, 'setatus' => 'on'])) {
             $request->session()->regenerate();
-            //$request->session()->keep('name', 'test');
-            //session(['key' => 'value']);
-            //Session::put('name', 'test');
-            //$request->session()->save();
-            //dd('Login success');
-            //return redirect()->intended('/dashboard');
 
             $user = Auth::user();
             $abilities = [];
-            $i =0;
-            foreach($user->roles as $role){
-                foreach($role->permissions as $permit){
-                    $abilities[$i]= $permit->name;
-                    $i++;
+            foreach ($user->roles as $role) {
+                foreach ($role->permissions as $permit) {
+                    $abilities[] = $permit->name;
                 }
             }
 
-            // foreach ($user->departments as $departement){
-            //     $abilities[$i]= $departement->section;
-            //     $i++;
-            // }
-
             return [
-                'token' => $user->createToken("API_TOKEN",$abilities)->plainTextToken,
+                'token' => $user->createToken('API_TOKEN', array_values(array_unique($abilities)))->plainTextToken,
                 'user' => $user,
                 'message' => 'Authorization Successful!',
                 'success' => true,
@@ -55,29 +39,26 @@ class UserController extends Controller
         ];
     }
 
-    public function logout(Request $request){
-
+    public function logout(Request $request)
+    {
         if (!Auth::check()) {
-            return [
-                'message' => 'Logout gagal!',
-                'success' => false,
-            ];
+            return redirect()->route('login');
         }
+
         $user = Auth::user();
+        $user->tokens()->delete();
 
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
-        $user->tokens()->delete();
-        return redirect('/');
-        // return [
-        //     'message' => 'Logout Successful!',
-        //     'success' => true,
-        // ];
-    }
 
-    public function sesion(Request $request){
-        dd(Auth::user());
-        //dd(Session::get('name'));
+        if ($request->expectsJson()) {
+            return [
+                'message' => 'Logout Successful!',
+                'success' => true,
+            ];
+        }
+
+        return redirect()->route('login');
     }
 }

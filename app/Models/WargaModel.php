@@ -9,6 +9,7 @@ class WargaModel extends Model
     protected $table = 'tb_warga';
     protected $primaryKey = 'id_warga';
     public $incrementing = false;
+    protected $keyType = 'string';
     protected $fillable = [
         'id_warga',
         'no_kk',

@@ -1,104 +1,291 @@
-.div1 {
-    width: 100%;
-    height: 100%;
-    overflow: scroll;
-    border: 1px solid #777777;
+/* ==========================================================================
+   RT17PAS Dashboard & Guest Portal Styles
+   ========================================================================== */
+
+.rt-hero {
+    background: linear-gradient(135deg, #0f766e 0%, #0d9488 55%, #115e59 100%);
+    border-radius: 1rem;
+    padding: 1.65rem 1.75rem;
+    color: #fff;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 10px 28px rgba(15, 118, 110, 0.22);
+    margin-bottom: 1.5rem;
 }
 
-.div1 table {
-    border-spacing: 0;
-}
-
-.div1 th {
-    border-left: none;
-    /* border-right: 1px solid #bbbbbb; */
-    padding: 5px;
-    width: 80px;
-    min-width: 60px;
-    position: sticky;
-    top: 0;
-    background: #fffefe;
-    color: #090909;
-    font-weight: bold;
-    text-align: center;
-}
-
-.div1 td {
-    border-left: none;
-    /* border-right: 1px solid #bbbbbb; */
-    /* border-bottom: 1px solid #bbbbbb; */
-    padding: 5px;
-    width: 80px;
-    min-width: 60px;
-    background: white;
-    text-align: right;
-}
-
-.div1 th:nth-child(1),
-.div1 td:nth-child(1) {
-    position: sticky;
-    left: 0;
-    width: 150px;
-    min-width: 150px;
-}
-
-.div1 th:nth-child(2),
-.div1 td:nth-child(2) {
-    position: sticky;
-    /* 1st cell left/right padding + 1st cell width + 1st cell left/right border width */
-    /* 0 + 5 + 150 + 5 + 1 */
-    left: 180px;
-    width: 50px;
-    min-width: 50px;
-}
-
-.div1 td:nth-child(1),
-.div1 td:nth-child(2) {
-    background: #f3efe3;
-}
-
-.div1 th:nth-child(1),
-.div1 th:nth-child(2) {
-    z-index: 2;
-}
-
-
-.spinner-overlay {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: rgba(255, 255, 255, 0.3);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    z-index: 9999;
-}
-
-.spinner {
-    border: 8px solid #f3f3f3;
-    border-top: 8px solid #3498db;
+.rt-hero::after {
+    content: "";
+    position: absolute;
+    right: -45px;
+    top: -45px;
+    width: 210px;
+    height: 210px;
     border-radius: 50%;
+    background: rgba(255, 255, 255, 0.08);
+    pointer-events: none;
+}
+
+.rt-hero::before {
+    content: "";
+    position: absolute;
+    right: 75px;
+    bottom: -65px;
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.06);
+    pointer-events: none;
+}
+
+.rt-hero-inner {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+    flex-wrap: wrap;
+}
+
+.rt-hero-brand {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.rt-hero-logo {
     width: 60px;
     height: 60px;
-    animation: spin 2s linear infinite;
+    border-radius: 50%;
+    background: #fff;
+    padding: 4px;
+    object-fit: contain;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.18);
+    flex-shrink: 0;
 }
 
-@keyframes spin {
-    0% {
-        transform: rotate(0deg);
-    }
-
-    100% {
-        transform: rotate(360deg);
-    }
+.rt-hero-title {
+    font-size: 1.4rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin: 0 0 0.2rem;
+    color: #fff;
 }
 
-.small-box h3 {
-    font-size: 4vw; /* 4% dari lebar viewport */
-    max-width: 100%; /* Mencegah teks keluar dari box */
-    white-space: nowrap; /* Mencegah teks turun ke bawah */
-    overflow: hidden; /* Menghindari teks keluar */
-    text-overflow: ellipsis; /* Menampilkan "..." jika teks terlalu panjang */
+.rt-hero-subtitle {
+    font-size: 0.9rem;
+    color: rgba(255, 255, 255, 0.88);
+    margin: 0;
+}
+
+.rt-hero-date {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    border-radius: 999px;
+    padding: 0.45rem 0.95rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #fff;
+    backdrop-filter: blur(4px);
+}
+
+/* ===== KPI Stat Cards ===== */
+.rt-stat-card {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 0.9rem;
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 100%;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.rt-stat-card::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    background: var(--stat-color, #0f766e);
+}
+
+.rt-stat-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+    border-color: #cbd5e1;
+}
+
+.rt-stat-card.stat-teal {
+    --stat-color: #0f766e;
+    --stat-bg: #f0fdfa;
+}
+
+.rt-stat-card.stat-green {
+    --stat-color: #16a34a;
+    --stat-bg: #f0fdf4;
+}
+
+.rt-stat-card.stat-amber {
+    --stat-color: #d97706;
+    --stat-bg: #fffbeb;
+}
+
+.rt-stat-card.stat-rose {
+    --stat-color: #e11d48;
+    --stat-bg: #fff1f2;
+}
+
+.rt-stat-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.85rem;
+}
+
+.rt-stat-label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #64748b;
+    margin: 0 0 0.35rem;
+}
+
+.rt-stat-value {
+    font-size: 1.55rem;
+    font-weight: 800;
+    color: #0f172a;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    margin: 0;
+    line-height: 1.2;
+    word-break: break-word;
+}
+
+.rt-stat-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 0.75rem;
+    background: var(--stat-bg, #f0fdfa);
+    color: var(--stat-color, #0f766e);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    flex-shrink: 0;
+}
+
+.rt-stat-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--stat-color, #0f766e);
+    text-decoration: none;
+    padding-top: 0.65rem;
+    border-top: 1px solid #f1f5f9;
+    transition: gap 0.15s ease;
+}
+
+.rt-stat-link:hover {
+    color: var(--stat-color, #0f766e);
+    text-decoration: none;
+    gap: 0.65rem;
+}
+
+/* ===== Quick Action Cards ===== */
+.rt-section-title {
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #64748b;
+    margin: 1.5rem 0 0.85rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.rt-action-card {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 0.85rem;
+    padding: 1.05rem 1.2rem;
+    color: #0f172a;
+    text-decoration: none;
+    height: 100%;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.rt-action-card:hover {
+    text-decoration: none;
+    color: #0f172a;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+    border-color: #0f766e;
+}
+
+.rt-action-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 0.7rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.15rem;
+    flex-shrink: 0;
+}
+
+.rt-action-title {
+    font-weight: 700;
+    font-size: 0.95rem;
+    margin: 0 0 0.15rem;
+    color: #0f172a;
+}
+
+.rt-action-desc {
+    font-size: 0.8rem;
+    color: #64748b;
+    margin: 0;
+}
+
+.rt-action-arrow {
+    margin-left: auto;
+    color: #94a3b8;
+    font-size: 0.9rem;
+    transition: transform 0.15s ease, color 0.15s ease;
+}
+
+.rt-action-card:hover .rt-action-arrow {
+    transform: translateX(3px);
+    color: #0f766e;
+}
+
+@media (max-width: 767px) {
+    .rt-hero {
+        padding: 1.25rem;
+    }
+
+    .rt-hero-title {
+        font-size: 1.15rem;
+    }
+
+    .rt-stat-value {
+        font-size: 1.3rem;
+    }
 }

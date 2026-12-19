@@ -1,30 +1,27 @@
-@extends('layout.app')
+@extends('layout.app_guest')
 @section('plugins.Select2', true)
 
-{{-- Customize layout sections --}}
-
 @section('content_header_title', 'Iuran Warga')
-@section('content_body')
+@section('content_header_subtitle', 'Status pembayaran iuran per blok')
 
-    {{-- <a href="#" id="add_iuran" name="add_iuran"><i class="fas fa-plus"> Add Iuran </i></a>
-    <br> --}}
+@section('content_body')
     <div class="row">
         <div class="col-md-12">
             <div class="card">
                 <div class="card-header card-color-list">
-                    <div class="row">
-                        <div class="col-12">
-                            <h3 class="card-title">List Iuran Warga</h3>
-                        </div>
-
-                    </div>
+                    <h3 class="card-title">
+                        <i class="fas fa-receipt"></i>
+                        <span>List Iuran Warga</span>
+                    </h3>
+                    <a href="{{ url('guest') }}" class="btn btn-keluar btn-sm">
+                        <i class="fas fa-arrow-left mr-1"></i> Kembali
+                    </a>
                 </div>
 
-                <div class="card-body">
-                    <div class="row align-items-end g-2">
-
-                        <div class="col-lg-2 col-md-3 col-sm-3 mb-2">
-                            <label><strong>Periode:</strong></label>
+                <div class="rt-filter-bar">
+                    <div class="row align-items-end">
+                        <div class="col-lg-2 col-md-3 col-sm-6 mb-2 mb-md-0">
+                            <label for="periode">Periode Tahun</label>
                             <select class="form-control" id="periode" name="periode">
                                 @for ($i = date('Y'); $i >= 2024; $i--)
                                     <option value="{{ $i }}" {{ $i == date('Y') ? 'selected' : '' }}>
@@ -34,32 +31,30 @@
                             </select>
                         </div>
 
-                        <div class="col-lg-2 col-md-3 col-sm-3 mb-2">
-                            <label><strong>BLOK:</strong></label>
-                            <select class="form-control select2" id="selectblok" name="selectblok">
-                            </select>
+                        <div class="col-lg-3 col-md-4 col-sm-6 mb-2 mb-md-0">
+                            <label for="selectblok">Blok</label>
+                            <select class="form-control select2" id="selectblok" name="selectblok"></select>
                         </div>
 
-                        <div class="col-lg-2 col-md-3 col-sm-3 mb-2 d-flex">
-                            <button class="btn btn-cari mr-2 w-100" id="btn_reload">
-                                <i class="fa fa-search"> Cari</i>
+                        <div class="col-lg-3 col-md-4">
+                            <button class="btn btn-cari" id="btn_reload">
+                                <i class="fa fa-search mr-1"></i> Tampilkan
                             </button>
-
-                            {{-- <button class="btn btn-danger w-100 ml-2" id="btn_pdf" name="btn_pdf">
-                                <i class="fas fa-file-pdf"></i>
-                            </button> --}}
                         </div>
-
                     </div>
                 </div>
 
-                <hr style="margin-top: 0%">
-                <div class="card-body table-responsive p-0" style="padding-top: -2%">
-                    <table id="tb_list_iuran" class="table table-bordered table-hover table-striped nowrap"
-                        style="width:100%">
-                    </table>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table id="tb_list_iuran" class="table table-bordered table-hover table-striped nowrap"
+                            style="width:100%">
+                        </table>
+                    </div>
                 </div>
-                <br>
+                <div class="card-footer text-muted" style="font-size: 0.82rem;">
+                    <i class="fas fa-info-circle mr-1 text-teal"></i>
+                    Tanda <strong>-</strong> menunjukkan belum ada pembayaran tercatat pada bulan tersebut.
+                </div>
             </div>
         </div>
     </div>
@@ -69,7 +64,6 @@
     <link href="{{ asset('css/select2.css') }}" rel="stylesheet">
 @endpush
 
-{{-- Push extra scripts --}}
 @push('js')
     <script src="{{ asset('js/list_iuran_warga.js') }}"></script>
     <script src="{{ asset('js/selectblok_warga.js') }}"></script>

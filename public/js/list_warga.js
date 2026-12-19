@@ -4,13 +4,16 @@ $(document).ready(function() {
         theme: 'bootstrap-5'
     });
 
-    document.getElementById('blok').addEventListener('input', function (e) {
-        let value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
-        if (value.length > 2) {
-            value = value.slice(0, 3) + '/' + value.slice(3);
-        }
-        e.target.value = value;
-    });
+    const blokInput = document.getElementById('blok');
+    if (blokInput) {
+        blokInput.addEventListener('input', function (e) {
+            let value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+            if (value.length > 3) {
+                value = value.slice(0, 3) + '/' + value.slice(3, 5);
+            }
+            e.target.value = value;
+        });
+    }
 
     $("#btn_tambah").on("click", function() {
         var myModal = new bootstrap.Modal(document.getElementById('modal_tw'));
@@ -46,11 +49,16 @@ $(document).ready(function() {
                     fireAlert("success", resp.message);
                     formReset();
                     listWarga.ajax.reload(null, false);
-                    $("#btn_submit").prop("disabled", false).text("Simpan");
                 } else {
                     infoFireAlert("error", resp.message);
                 }
             })
+            .fail(function() {
+                infoFireAlert("error", "Tidak dapat terhubung ke server!");
+            })
+            .always(function() {
+                $("#btn_submit").prop("disabled", false).text("Save");
+            });
     });
 
     $("#tb_list_warga").on('click', '.edtWarga', function(e) {
@@ -89,11 +97,16 @@ $(document).ready(function() {
                     fireAlert("success", resp.message);
                     $("#modal_ew").modal("toggle");
                     listWarga.ajax.reload(null, false);
-                    $("#e_btn_submit").prop("disabled", false).text("Simpan");
                 } else {
                     infoFireAlert("error", resp.message);
                 }
             })
+            .fail(function() {
+                infoFireAlert("error", "Tidak dapat terhubung ke server!");
+            })
+            .always(function() {
+                $("#e_btn_submit").prop("disabled", false).text("Save");
+            });
     });
 
     $("#tb_list_warga").on('click', '.delWarga', function(e) {
@@ -125,9 +138,7 @@ function getListWarga (){
                     xhr.setRequestHeader("Authorization", "Bearer " + key);
                 },
                 data: function(d) {
-                    // d.tgl_awal = $("#tgl_awal").val();
-                    // d.tgl_akhir = $("#tgl_akhir").val();
-                    d.status_tinggal = $("#status_tinggal").val();
+                    d.status_tinggal = $("#filter_status_tinggal").val();
                 },
                 complete: function() {
                     $("#btn_reload").attr("disabled", false);
@@ -144,9 +155,12 @@ function getListWarga (){
                 {
                     targets: [10],
                     data: null,
-                    render: function(data, type, row, meta) {
-                        return "<a href = '#' style='font-size:14px' class = 'edtWarga'> Edit </a> || <a href = '#' style='font-size:14px' class ='delWarga' > Delete </a>";
-
+                    className: 'text-center',
+                    render: function() {
+                        return "<div class='d-inline-flex' style='gap:0.35rem;'>" +
+                            "<button type='button' class='btn btn-sm btn-edit edtWarga' title='Edit'><i class='fas fa-edit'></i></button>" +
+                            "<button type='button' class='btn btn-sm btn-hapus delWarga' title='Hapus'><i class='fas fa-trash'></i></button>" +
+                            "</div>";
                     }
                 }
 
@@ -183,6 +197,16 @@ function getListWarga (){
                 {
                     data: 'status_tinggal',
                     name: 'status_tinggal',
+                    render: function(data) {
+                        const map = {
+                            Stay: 'rt-badge-primary',
+                            Kontrak: 'rt-badge-warning',
+                            Kos: 'rt-badge-slate',
+                            Singgah: 'rt-badge-slate',
+                        };
+                        const cls = map[data] || 'rt-badge-slate';
+                        return `<span class="rt-badge ${cls}">${data || '-'}</span>`;
+                    }
                 },
                 {
                     data: 'no_telp',

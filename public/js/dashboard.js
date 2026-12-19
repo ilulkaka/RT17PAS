@@ -20,8 +20,10 @@ function get_dataDashboard(key){
         method: "GET",
         dataType: "json",
         beforeSend: function (xhr) {
-                xhr.setRequestHeader("Authorization","Bearer " + key);
-             },
+            if (key) {
+                xhr.setRequestHeader("Authorization", "Bearer " + key);
+            }
+        },
 
         // =========== Hasil Produksi, Sales dan Lembur ==========
         success: function(resp) {
@@ -47,10 +49,10 @@ function get_dataDashboard(key){
             }
 
 
-            $("#saldo").html('Rp ' + saldo.toLocaleString());
-            $("#pemasukan_bulan_ini").html('Rp ' + pemasukanBulanIni.toLocaleString());
-            $('#pengeluaran_bulan_ini').html(`Rp ${pengeluaranBulanIni.toLocaleString()}`);
-            $("#warga_terdaftar").html(wargaTerdaftar.toLocaleString() + ' Warga');
+            $("#saldo").html('Rp ' + saldo.toLocaleString('id-ID'));
+            $("#pemasukan_bulan_ini").html('Rp ' + pemasukanBulanIni.toLocaleString('id-ID'));
+            $('#pengeluaran_bulan_ini').html(`Rp ${pengeluaranBulanIni.toLocaleString('id-ID')}`);
+            $("#warga_terdaftar").html(wargaTerdaftar.toLocaleString('id-ID') + ' Warga');
 
         },
 

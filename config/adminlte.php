@@ -63,7 +63,7 @@ return [
     |
     */
 
-    'logo' => '<span style="text-decoration: none; display: inline-block;"><b>RT 17 PAS</b></span>',
+    'logo' => '<span style="text-decoration: none; display: inline-block;"><b>RT 17</b> PAS</span>',
     'logo_img' => 'assets/img/RT17_Logo.png',
     'logo_img_class' => 'brand-image img-circle elevation-3',
     'logo_img_xl' => null,
@@ -196,7 +196,7 @@ return [
     'classes_content_wrapper' => '',
     'classes_content_header' => '',
     'classes_content' => '',
-    'classes_sidebar' => 'sidebar-dark-primary elevation-4',
+    'classes_sidebar' => 'sidebar-dark-primary rt-sidebar elevation-4',
     'classes_sidebar_nav' => '',
     'classes_topnav' => 'navbar-white navbar-light',
     'classes_topnav_nav' => 'navbar-expand',
@@ -257,7 +257,7 @@ return [
     */
 
     'use_route_url' => false,
-    'dashboard_url' => 'home',
+    'dashboard_url' => '/',
     'logout_url' => 'logout',
     'logout_method' => 'GET',
     'login_url' => 'login',
@@ -353,14 +353,14 @@ return [
                     'url' => 'keuangan/frm_lpj',
                     'icon' => 'fas fa-money-bill-wave nav-icon',
                     'can' => ['role-admin'],
-                    'active' => ['keuangan/rpt*']
+                    'active' => ['keuangan/frm_lpj'],
                 ],
                 [
                     'text' => 'List LPJ',
                     'url' => 'keuangan/rpt/list_lpj',
                     'icon' => 'fas fa-money-bill-wave nav-icon',
                     'can' => ['sect-pengurus'],
-                    'active' => ['keuangan/rpt*']
+                    'active' => ['keuangan/rpt*'],
                 ],
             ],
         ],
@@ -370,245 +370,6 @@ return [
             'icon' => 'fas fa-box-open nav-icon',
             'can' => ['role-admin','sect-pengurus'],
         ],
-        // [
-        //     'text' => 'MAINTENANCE',
-        //     'icon' => 'fas fa-toolbox nav-icon',
-        //     'can' => ['role-admin','dept-maintenance'],
-        //     'submenu' => [
-        //         // [
-        //         //     'text' => 'Perbaikan',
-        //         //     'url' => 'maintenance/perbaikan',
-        //         //     'icon' => 'fas fa-hammer nav-icon',
-        //         // ],
-        //         [
-        //             'text' => 'Schedule',
-        //             'url' => 'maintenance/schedule',
-        //             'icon' => 'far fa-calendar-alt nav-icon',
-        //         ],
-        //         [
-        //             'text' => 'Laporan',
-        //             'url' => 'maintenance/laporan',
-        //             'icon' => 'fas fa-chart-line nav-icon',
-        //         ],
-        //         [
-        //             'text' => 'Mesin',
-        //             'url' => 'maintenance/mesin',
-        //             'icon' => 'fas fa-cogs nav-icon',
-        //         ],
-        //     ],
-        // ],
-        // [
-        //     'text' => 'TECHNICAL',
-        //     'icon' => 'fas fa-drafting-compass nav-icon',
-        //     'can' => ['role-admin','dept-tooling'],
-        //     'submenu' => [
-        //         [
-        //             'text' => 'Jigu Control',
-        //             // 'url' => 'undermaintenance',
-        //             'icon' => 'fas fa-plus-square nav-icon',
-        //         ],
-        //         [
-        //             'text' => 'Request',
-        //             'url' => 'technical/menu_tch',
-        //             'icon' => 'fas fa-plus-square nav-icon',
-        //         ],
-        //         [
-        //             'text' => 'Update Denpyou',
-        //             'url' => 'technical/update',
-        //             'icon' => 'fas fa-clipboard-check nav-icon',
-        //         ],
-        //         [
-        //             'text' => 'Master Tanegata',
-        //             'url' => 'technical/list_master',
-        //             'icon' => 'fa fa-asterisk nav-icon',
-        //         ],
-        //     ],
-        // ],
-        // [
-        //     'text' => 'QA',
-        //     'icon' => 'fas fa-ruler-combined nav-icon',
-        //     'can' => ['role-admin','dept-qa'],
-        //     'submenu' => [
-        //         [
-        //             'text' => 'QA Menu',
-        //             'url' => 'qa/qamenu',
-        //             'icon' => 'fas fa-plus-square nav-icon',
-        //         ],
-        //     ],
-        // ],
-        // [
-        //     'text' => 'DELIVERY',
-        //     'icon' => 'fas fa-truck nav-icon',
-        //     'submenu' => [
-        //         [
-        //             'text' => 'Work Result Entry',
-        //             'url' => 'ppic/workresult',
-        //             'icon' => 'fas fa-file-alt nav-icon',
-        //             'can' => ['role-admin','dept-ppic'],
-        //         ],
-        //         [
-        //             'text' => 'List Work Result',
-        //             'url' => 'ppic/inqueryworkresult',
-        //             'icon' => 'fas fa-list-ol nav-icon',
-        //         ],
-        //         [
-        //             'text' => 'List Kantei',
-        //             'url' => 'ppic/v_kantei',
-        //             'icon' => 'far fa-list-alt nav-icon',
-        //         ],
-        //         [
-        //             'text' => 'Estimasi',
-        //             'url' => 'ppic/f_calculation',
-        //             'icon' => 'fab fa-fedex nav-icon',
-        //             'can' => ['role-admin','dept-ppic'],
-        //         ],
-        //         [
-        //             'text' => 'Target',
-        //             'url' => 'ppic/target',
-        //             'icon' => 'fas fa-text-height nav-icon',
-        //             'can' => ['role-admin','dept-ppic'],
-        //         ],
-        //         [
-        //             'text' => 'Master PPIC',
-        //             'url' => 'ppic/f_master',
-        //             'icon' => 'far fa-circle nav-icon',
-        //             'can' => ['role-admin','dept-ppic'],
-        //         ],
-        //         [
-        //             'text' => 'Jam Kerusakan Mesin',
-        //             'url' => 'ppic/jam_kerusakan',
-        //             'icon' => 'fas fa-cogs nav-icon',
-        //             'can' => ['role-admin','dept-ppic'],
-        //         ],
-        //     ],
-        // ],
-        // [
-        //     'text' => 'BARILI',
-        //     'url' => 'barili/frm_menu_barili',
-        //     'icon' => 'fas fa-box-open nav-icon',
-        //     'can' => ['role-admin','dept-ppic','dept-exim'],
-        // ],
-        // [
-        //     'text' => 'HSE',
-        //     'icon' => 'fab fa-envira nav-icon',
-        //     'can' => ['role-admin','dept-hse'],
-        //     'submenu' => [
-        //         [
-        //             'text' => 'HH / KY Entry',
-        //             'url' => 'hse/f_hhky',
-        //             'icon' => 'fas fa-h-square nav-icon',
-        //         ],
-        //         [
-        //             'text' => 'HH / KY Inquery',
-        //             'url' => 'hse/hklist',
-        //             'icon' => 'fas fa-list nav-icon',
-        //         ],
-        //         [
-        //             'text' => 'HH / KY Grafik',
-        //             'url' => 'hse/hhkygrafik',
-        //             'icon' => 'fas fa-chart-pie nav-icon',
-        //         ],
-               
-        //     ],
-        // ],
-        // [
-        //     'text' => 'ISO',
-        //     'icon' => 'fas fa-globe nav-icon',
-        //     'submenu' => [
-        //         [
-        //             'text' => 'SS Entry',
-        //             'url' => 'iso/ssentry',
-        //             'icon' => 'fab fa-staylinked nav-icon',
-        //             'can' => ['role-admin','dept-iso'],
-        //         ],
-        //         [
-        //             'text' => 'SS Inquery',
-        //             'url' => 'iso/sslist',
-        //             'icon' => 'far fa-list-alt nav-icon',
-        //             'can' => ['role-admin','dept-iso'],
-        //         ],
-        //         [
-        //             'text' => 'SS Grafik',
-        //             'url' => 'iso/ssgrafik',
-        //             'icon' => 'fas fa-chart-pie nav-icon',
-        //             'can' => ['role-admin','dept-iso'],
-        //         ],
-        //         [
-        //             'text' => 'SS Nilai',
-        //             'url' => 'iso/sspoint',
-        //             'icon' => 'fas fa-list-ol nav-icon',
-        //         ],
-        //         [
-        //             'text' => 'Document Control',
-        //             'url' => 'iso/document_control',
-        //             'icon' => 'far fa-file-alt nav-icon',
-        //         ],
-        //     ],
-        // ],
-        // [
-        //     'text' => 'MANAGER',
-        //     'icon' => 'fas fa-user-tie nav-icon',
-        //     'can' => ['role-admin','dept-manager'],
-        //     'submenu' => [
-        //         [
-        //             'text' => 'Target Lembur',
-        //             'url' => 'manager/targetlembur',
-        //             'icon' => 'fas fa-address-card nav-icon',
-        //         ],
-        //     ],
-        // ],
-        // [
-        //     'text' => 'PGA',
-        //     'icon' => 'fas fa-edit nav-icon',
-        //     'submenu' => [
-        //         [
-        //             'text' => 'Appraisal',
-        //             'url' => 'pga/appraisal',
-        //             'icon' => 'fas fa-check-circle nav-icon',
-        //             'can' => ['role-admin','dept-manager','dept-pga'],
-        //         ],
-        //         [
-        //             'text' => 'Bonus',
-        //             'url' => 'pga/pgabonus',
-        //             'icon' => 'fas fa-money-bill-wave nav-icon',
-        //             'can' => ['role-admin','dept-manager','dept-pga'],
-        //         ],
-        //         [
-        //             'text' => 'Doc GA',
-        //             'url' => 'pga/frm_menu_pga',
-        //             'icon' => 'fas fa-address-card nav-icon',
-        //         ],
-        //         [
-        //             'text' => 'Setting',
-        //             'url' => 'pga/frm_setting',
-        //             'icon' => 'fas fa-cog nav-icon',
-        //             'can' => ['role-admin','dept-manager','dept-pga'],
-        //         ],
-        //     ],
-        // ],
-        // [
-        //     'text' => 'DOCUMENT',
-        //     'icon' => 'fas fa-book nav-icon',
-        //     'submenu' => [
-        //         [
-        //             'text' => 'My Document',
-        //             'url' => 'document/inquery_document',
-        //             'icon' => 'fa fa-file-contract nav-icon',
-        //         ],
-        //     ],
-        // ],
-        // [
-        //     'text' => 'WAREHOUSE',
-        //     'icon' => 'fas fa-warehouse nav-icon',
-        //     'can' => ['role-admin','dept-manager','dept-purchasing'],
-        //     'submenu' => [
-        //         [
-        //             'text' => 'Timbangan',
-        //             'url' => 'warehouse/timbangan',
-        //             'icon' => 'fas fa-balance-scale nav-icon',
-        //         ],
-        //     ],
-        // ],
         [
             'text' => 'ADMIN',
             'icon' => 'fas fa-user nav-icon',
@@ -623,26 +384,6 @@ return [
                     'text' => 'List User',
                     'url' => 'admin/userlist',
                     'icon' => 'fas fa-portrait nav-icon',
-                ],
-                [
-                    'text' => 'Tools',
-                    'url' => 'admin/tools',
-                    'icon' => 'fas fa-tools nav-icon',
-                ],
-                [
-                    'text' => 'Akses User',
-                    'url' => 'admin/frm_aksesUser',
-                    'icon' => 'fas fa-cog nav-icon',
-                ],
-                [
-                    'text' => 'List Update',
-                    'url' => 'admin/list_update',
-                    'icon' => 'far fa-list-alt nav-icon',
-                ],
-                [
-                    'text' => 'Log',
-                    'url' => 'admin/log',
-                    'icon' => 'fas fa-clipboard-list',
                 ],
             ],
         ],

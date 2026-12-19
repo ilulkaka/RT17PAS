@@ -3,57 +3,38 @@
 namespace App\Http\Controllers\api;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use App\Models\User;
 use App\Models\Department;
-use App\Models\Role;
 use App\Models\Permission;
-use Illuminate\Support\Facades\Hash;
+use App\Models\Role;
+use App\Models\User;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 
 class Users extends Controller
 {
+    // ============================= User =====================
 
-//=============================User=====================
-
-    public function getUserByNik ($nik){
-        $datas = DB::table('tb_karyawan')->select('nama','email')->where('nik',$nik)->where('status_karyawan','!=','Off')->first();
-        if ($datas){
-            return [
-                'datas' => $datas,
-                'success' => true,
-            ];
-        } else {
-            return [
-                'success' => false,
-                'message' => 'NIK tidak ditemukan .',
-            ];
-        }
-    }
-
-    public function userlist(Request $request){
-        // dd($request->all());
+    public function userlist(Request $request)
+    {
         $draw = $request->input('draw');
-        $search = $request->input('search')['value'];
-        $start = (int) $request->input('start');
-        $length = (int) $request->input('length');
+        $search = $request->input('search.value', '');
+        $start = (int) $request->input('start', 0);
+        $length = (int) $request->input('length', 10);
 
-        $users = User::with('departments','roles')->where(function ($q) use ($search) {
-            $q
-                ->where('name', 'like', '%' . $search . '%')
+        $baseQuery = User::where(function ($q) use ($search) {
+            $q->where('name', 'like', '%' . $search . '%')
                 ->orWhere('nik', 'like', '%' . $search . '%');
-        })
-        ->skip($start)
-        ->take($length)
-        ->get();
+        });
 
-        $count = User::where(function ($q) use ($search) {
-            $q
-                ->where('name', 'like', '%' . $search . '%')
-                ->orWhere('nik', 'like', '%' . $search . '%');
-        })->count();
+        $count = (clone $baseQuery)->count();
 
-        // dd($users);
+        $users = $baseQuery
+            ->with('departments', 'roles')
+            ->skip($start)
+            ->take($length)
+            ->get();
+
         return [
             'draw' => $draw,
             'recordsTotal' => $count,
@@ -62,190 +43,206 @@ class Users extends Controller
         ];
     }
 
-    public function createuser(Request $request){
-        
-        $check = User::where('nik',$request->nik)->orWhere('name',$request->nama)->count();
+    public function createuser(Request $request)
+    {
+        $check = User::where('name', $request->nama)
+            ->orWhere('email', $request->email)
+            ->count();
 
-        if($check > 0){
+        if ($check > 0) {
             return [
-                "success" => false,
-                "message" => "Data sudah ada!",
+                'success' => false,
+                'message' => 'Data sudah ada!',
             ];
         }
-        $status = "on";
-        if (!$request->exists('status')) {
-            $status = "off";
-        }
+
+        $status = $request->exists('status') ? 'on' : 'off';
+
         $create = User::create([
-            "name"=> $request->nama,
-            "email" => $request->email,
-            "nik" => date('His'),
-            "password" => Hash::make($request->password),
-            "setatus" => $status,
+            'name' => $request->nama,
+            'email' => $request->email,
+            'nik' => date('His'),
+            'password' => Hash::make($request->password),
+            'setatus' => $status,
         ]);
 
-        if(!$create->id){
+        if (!$create->id) {
             return [
-                "success" => false,
-                "message" => "Simpan data gagal !",
+                'success' => false,
+                'message' => 'Simpan data gagal !',
             ];
         }
-        
+
         $create->departments()->attach($request->department);
         $create->roles()->attach($request->role);
-   
+
         return [
-            "success" => true,
-            "message" => "Berhasil create Permission",
+            'success' => true,
+            'message' => 'Berhasil create User',
         ];
     }
 
-    public function del_user($id){
+    public function del_user($id)
+    {
         $del = User::destroy($id);
 
-        if(!$del){
+        if (!$del) {
             return [
-                "success" => false,
-                "message" => "Hapus data gagal !",
+                'success' => false,
+                'message' => 'Hapus data gagal !',
             ];
         }
+
         return [
-            "success" => true,
-            "message" => "Hapus data berhasil",
+            'success' => true,
+            'message' => 'Hapus data berhasil',
         ];
     }
 
-    public function edit_user(Request $request){
+    public function edit_user(Request $request)
+    {
         $user = User::find($request->id_user);
         if ($user === null) {
             return [
-                "success" => false,
-                "message" => "Edit data gagal!",
+                'success' => false,
+                'message' => 'Edit data gagal!',
             ];
         }
-        $status = "on";
-        if (!$request->exists('status')) {
-            $status = "off";
-        }
+
+        $status = $request->exists('status') ? 'on' : 'off';
+
         $user->name = $request->nama;
         $user->email = $request->email;
-        //$user->nik = $request->nik;
         $user->setatus = $status;
-        //$user->setatus = $request->setatus;
+
         if ($user->isDirty()) {
             $user->save();
-            
         }
 
         $user->departments()->sync($request->department);
         $user->roles()->sync($request->role);
+
         return [
-            "success" => true,
-            "message" => "Edit data berhasil",
+            'success' => true,
+            'message' => 'Edit data berhasil',
         ];
     }
 
-    public function resetpassword(Request $request){
+    public function resetpassword(Request $request)
+    {
         $user = User::find($request->id);
         if ($user === null) {
             return [
-                "success" => false,
-                "message" => "Edit data gagal!",
+                'success' => false,
+                'message' => 'Reset password gagal!',
             ];
         }
 
         $user->password = Hash::make($request->password);
         $user->save();
+
         return [
-            "success" => true,
-            "message" => "Edit data berhasil",
+            'success' => true,
+            'message' => 'Reset password berhasil',
         ];
     }
 
-    public function update_pass(Request $request){
+    public function update_pass(Request $request)
+    {
         $user = $request->user();
         $old = $request->passlama;
+
         if ($request->newpass1 != $request->newpass2) {
             return [
-                "success" => false,
-                "message" => "Password baru tidak sama!",
+                'success' => false,
+                'message' => 'Password baru tidak sama!',
             ];
         }
+
         if (strlen($request->newpass1) < 6) {
             return [
-                "success" => false,
-                "message" => "Password kurang dari 6 karakter!",
+                'success' => false,
+                'message' => 'Password kurang dari 6 karakter!',
             ];
         }
-        if (Hash::check($old,$user->password)) {
-           $user->password = Hash::make($request->newpass1);
-           $user->save();
-            return [
-                "success" => true,
-                "message" => "Update Password berhasil",
-            ];
-        }
-        return [
-            "success" => false,
-            "message" => "Update password gagal!",
-        ];
 
+        if (Hash::check($old, $user->password)) {
+            $user->password = Hash::make($request->newpass1);
+            $user->save();
+
+            return [
+                'success' => true,
+                'message' => 'Update Password berhasil',
+            ];
+        }
+
+        return [
+            'success' => false,
+            'message' => 'Update password gagal!',
+        ];
     }
 
-    public function n_info_upd(Request $request){
-       if ($request->user()->flag == 0) {
-        $last_info_upd = DB::table('tb_info_update')
+    public function n_info_upd(Request $request)
+    {
+        if ($request->user()->flag == 0) {
+            $last_info_upd = DB::table('tb_info_update')
                 ->select('created_at', 'deskripsi')
                 ->orderBy('created_at', 'desc')
                 ->first();
+
+            if (!$last_info_upd) {
+                return [
+                    'message' => 'Tidak ada info update',
+                    'success' => false,
+                ];
+            }
+
             return [
-                'message' => 'flag = 0 ',
+                'message' => 'flag = 0',
                 'success' => true,
                 'deskripsi' => $last_info_upd->deskripsi,
             ];
-        } else {
-            return [
-                'message' => 'flag = 1 ',
-                'success' => false,
-            ];
         }
+
+        return [
+            'message' => 'flag = 1',
+            'success' => false,
+        ];
     }
 
-    public function c_info_upd(Request $request){
+    public function c_info_upd(Request $request)
+    {
         $request->user()->flag = 1;
         $request->user()->save();
+
         return [
             'message' => 'flag = 1',
             'success' => true,
         ];
     }
 
-//====================department======================
-    public function deptlist(Request $request){
-        $draw = $request->input('draw');
-        $search = $request->input('search')['value'];
-        $start = (int) $request->input('start');
-        $length = (int) $request->input('length');
+    // ==================== Department ======================
 
-        $dept = Department::where(function ($q) use ($search) {
-            $q
-                ->where('dept', 'like', '%' . $search . '%')
+    public function deptlist(Request $request)
+    {
+        $draw = $request->input('draw');
+        $search = $request->input('search.value', '');
+        $start = (int) $request->input('start', 0);
+        $length = (int) $request->input('length', 10);
+
+        $baseQuery = Department::where(function ($q) use ($search) {
+            $q->where('dept', 'like', '%' . $search . '%')
                 ->orWhere('group', 'like', '%' . $search . '%')
                 ->orWhere('section', 'like', '%' . $search . '%');
-        })
-        ->skip($start)
-        ->take($length)
-        ->get();
+        });
 
-        $count = Department::where(function ($q) use ($search) {
-            $q
-            ->where('dept', 'like', '%' . $search . '%')
-            ->orWhere('group', 'like', '%' . $search . '%')
-            ->orWhere('section', 'like', '%' . $search . '%');
-        })->count();
+        $count = (clone $baseQuery)->count();
 
+        $dept = $baseQuery
+            ->skip($start)
+            ->take($length)
+            ->get();
 
-        // dd($users);
         return [
             'draw' => $draw,
             'recordsTotal' => $count,
@@ -254,96 +251,104 @@ class Users extends Controller
         ];
     }
 
-    public function createdept(Request $request){
+    public function createdept(Request $request)
+    {
+        $check = Department::where('section', $request->section)->count();
 
-        $check = Department::where('section',$request->section)->count();
-
-        if($check > 0){
+        if ($check > 0) {
             return [
-                "success" => false,
-                "message" => "Data sudah ada!",
+                'success' => false,
+                'message' => 'Data sudah ada!',
             ];
         }
+
         $create = Department::create([
-            "dept"=> strtoupper($request->dept),
-            "group"=> strtoupper($request->group),
-            "section"=> strtoupper($request->section),
-            "jenis"=> strtoupper($request->jenis),
+            'dept' => strtoupper($request->dept),
+            'group' => strtoupper($request->group),
+            'section' => strtoupper($request->section),
+            'jenis' => strtoupper($request->jenis),
         ]);
 
-        if(!$create->id){
+        if (!$create->id) {
             return [
-                "success" => false,
-                "message" => "Simpan data gagal !",
+                'success' => false,
+                'message' => 'Simpan data gagal !',
             ];
         }
+
         return [
-            "success" => true,
-            "message" => "Berhasil create Department",
+            'success' => true,
+            'message' => 'Berhasil create Department',
         ];
     }
 
-    public function del_dept($id){
+    public function del_dept($id)
+    {
         $del = Department::destroy($id);
 
-        if(!$del){
+        if (!$del) {
             return [
-                "success" => false,
-                "message" => "Hapus data gagal !",
+                'success' => false,
+                'message' => 'Hapus data gagal !',
             ];
         }
+
         return [
-            "success" => true,
-            "message" => "Hapus data berhasil",
+            'success' => true,
+            'message' => 'Hapus data berhasil',
         ];
     }
 
-    public function edit_dept(Request $request){
+    public function edit_dept(Request $request)
+    {
         $dept = Department::find($request->id_dept);
         if ($dept === null) {
             return [
-                "success" => false,
-                "message" => "Edit data gagal!",
+                'success' => false,
+                'message' => 'Edit data gagal!',
             ];
         }
+
         $dept->dept = strtoupper($request->dept);
         $dept->group = strtoupper($request->group);
         $dept->section = strtoupper($request->section);
         $dept->jenis = strtoupper($request->jenis);
         $dept->save();
+
         return [
-            "success" => true,
-            "message" => "Edit data berhasil",
+            'success' => true,
+            'message' => 'Edit data berhasil',
         ];
     }
 
-    public function getAllDept(Request $request){
-        $dept = Department::get();
+    public function getAllDept()
+    {
         return [
-            "success"=> true,
-            "data"=>$dept,
+            'success' => true,
+            'data' => Department::get(),
         ];
     }
 
-//======================Role=============================
-    public function rolelist(Request $request){
+    // ====================== Role =============================
+
+    public function rolelist(Request $request)
+    {
         $draw = $request->input('draw');
-        $search = $request->input('search')['value'];
-        $start = (int) $request->input('start');
-        $length = (int) $request->input('length');
+        $search = $request->input('search.value', '');
+        $start = (int) $request->input('start', 0);
+        $length = (int) $request->input('length', 10);
 
-        $role = Role::with('permissions')->where(function ($q) use ($search) {
-            $q
-                ->where('name', 'like', '%' . $search . '%');
-        })
-        ->skip($start)
-        ->take($length)
-        ->get();
+        $baseQuery = Role::where(function ($q) use ($search) {
+            $q->where('name', 'like', '%' . $search . '%');
+        });
 
-        $count = Role::where(function ($q) use ($search) {
-            $q
-                ->where('name', 'like', '%' . $search . '%');
-        })->count();
+        $count = (clone $baseQuery)->count();
+
+        $role = $baseQuery
+            ->with('permissions')
+            ->skip($start)
+            ->take($length)
+            ->get();
 
         return [
             'draw' => $draw,
@@ -353,95 +358,100 @@ class Users extends Controller
         ];
     }
 
-    public function createrole(Request $request){
-        //dd($request->all());
-        $check = Role::where('name',$request->nama)->count();
+    public function createrole(Request $request)
+    {
+        $check = Role::where('name', $request->nama)->count();
 
-        if($check > 0){
+        if ($check > 0) {
             return [
-                "success" => false,
-                "message" => "Data sudah ada!",
+                'success' => false,
+                'message' => 'Data sudah ada!',
             ];
         }
+
         $create = Role::create([
-            "name"=> strtolower($request->nama),
+            'name' => strtolower($request->nama),
         ]);
 
-        if(!$create->id){
+        if (!$create->id) {
             return [
-                "success" => false,
-                "message" => "Simpan data gagal !",
+                'success' => false,
+                'message' => 'Simpan data gagal !',
             ];
         }
 
-            $create->permissions()->attach($request->permit);
-   
+        $create->permissions()->attach($request->permit);
+
         return [
-            "success" => true,
-            "message" => "Berhasil create Permission",
+            'success' => true,
+            'message' => 'Berhasil create Role',
         ];
     }
 
-    public function edit_role(Request $request){
+    public function edit_role(Request $request)
+    {
         $role = Role::find($request->id_role);
         if ($role === null) {
             return [
-                "success" => false,
-                "message" => "Edit data gagal!",
+                'success' => false,
+                'message' => 'Edit data gagal!',
             ];
         }
+
         $role->name = strtolower($request->nama);
         $role->save();
         $role->permissions()->sync($request->permit);
+
         return [
-            "success" => true,
-            "message" => "Edit data berhasil",
+            'success' => true,
+            'message' => 'Edit data berhasil',
         ];
     }
 
-    public function del_role($id){
+    public function del_role($id)
+    {
         $del = Role::destroy($id);
 
-        if(!$del){
+        if (!$del) {
             return [
-                "success" => false,
-                "message" => "Hapus data gagal !",
+                'success' => false,
+                'message' => 'Hapus data gagal !',
             ];
         }
+
         return [
-            "success" => true,
-            "message" => "Hapus data berhasil",
+            'success' => true,
+            'message' => 'Hapus data berhasil',
         ];
     }
 
-    public function getAllRole(){
-        $role = Role::get();
+    public function getAllRole()
+    {
         return [
-            "success"=> true,
-            "data"=>$role,
+            'success' => true,
+            'data' => Role::get(),
         ];
     }
 
-//=====================Permission=======================
+    // ===================== Permission =======================
 
-    public function permissionlist(Request $request){
+    public function permissionlist(Request $request)
+    {
         $draw = $request->input('draw');
-        $search = $request->input('search')['value'];
-        $start = (int) $request->input('start');
-        $length = (int) $request->input('length');
+        $search = $request->input('search.value', '');
+        $start = (int) $request->input('start', 0);
+        $length = (int) $request->input('length', 10);
 
-        $permit = Permission::where(function ($q) use ($search) {
-            $q
-                ->where('name', 'like', '%' . $search . '%');
-        })
-        ->skip($start)
-        ->take($length)
-        ->get();
+        $baseQuery = Permission::where(function ($q) use ($search) {
+            $q->where('name', 'like', '%' . $search . '%');
+        });
 
-        $count = Permission::where(function ($q) use ($search) {
-            $q
-                ->where('name', 'like', '%' . $search . '%');
-        })->count();
+        $count = (clone $baseQuery)->count();
+
+        $permit = $baseQuery
+            ->skip($start)
+            ->take($length)
+            ->get();
 
         return [
             'draw' => $draw,
@@ -451,68 +461,75 @@ class Users extends Controller
         ];
     }
 
-    public function getAllPermission(){
-        $permit = Permission::get();
+    public function getAllPermission()
+    {
         return [
-            "success"=> true,
-            "data"=>$permit,
+            'success' => true,
+            'data' => Permission::get(),
         ];
     }
 
-    public function createpermit(Request $request){
-        $check = Permission::where('name',$request->nama)->count();
+    public function createpermit(Request $request)
+    {
+        $check = Permission::where('name', $request->nama)->count();
 
-        if($check > 0){
+        if ($check > 0) {
             return [
-                "success" => false,
-                "message" => "Data sudah ada!",
+                'success' => false,
+                'message' => 'Data sudah ada!',
             ];
         }
+
         $create = Permission::create([
-            "name"=> strtolower($request->nama),
+            'name' => strtolower($request->nama),
         ]);
 
-        if(!$create->id){
+        if (!$create->id) {
             return [
-                "success" => false,
-                "message" => "Simpan data gagal !",
+                'success' => false,
+                'message' => 'Simpan data gagal !',
             ];
         }
+
         return [
-            "success" => true,
-            "message" => "Berhasil create Permission",
+            'success' => true,
+            'message' => 'Berhasil create Permission',
         ];
     }
 
-    public function edit_permit(Request $request){
+    public function edit_permit(Request $request)
+    {
         $permit = Permission::find($request->id_permit);
-        if ($permit=== null) {
+        if ($permit === null) {
             return [
-                "success" => false,
-                "message" => "Edit data gagal!",
+                'success' => false,
+                'message' => 'Edit data gagal!',
             ];
         }
+
         $permit->name = strtolower($request->nama);
         $permit->save();
+
         return [
-            "success" => true,
-            "message" => "Edit data berhasil",
+            'success' => true,
+            'message' => 'Edit data berhasil',
         ];
     }
 
-    public function del_permit($id){
+    public function del_permit($id)
+    {
         $del = Permission::destroy($id);
 
-        if(!$del){
+        if (!$del) {
             return [
-                "success" => false,
-                "message" => "Hapus data gagal !",
+                'success' => false,
+                'message' => 'Hapus data gagal !',
             ];
         }
+
         return [
-            "success" => true,
-            "message" => "Hapus data berhasil",
+            'success' => true,
+            'message' => 'Hapus data berhasil',
         ];
     }
-
 }

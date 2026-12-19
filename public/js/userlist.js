@@ -22,7 +22,8 @@
                 columnDefs: [{
                         targets: [6],
                         data: null,
-                        defaultContent: "<button class='btn btn-edit'><i class='fa fa-edit'></i></button><button class='btn btn-hapus'><i class='fa fa-trash'></i></button>"
+                        className: 'text-center',
+                        defaultContent: "<div class='d-inline-flex' style='gap:0.35rem;'><button type='button' class='btn btn-sm btn-edit' title='Edit'><i class='fa fa-edit'></i></button><button type='button' class='btn btn-sm btn-hapus' title='Hapus'><i class='fa fa-trash'></i></button></div>"
                     }
 
                 ],
@@ -45,7 +46,13 @@
                     },
                     {
                         data: 'setatus',
-                        name: 'setatus'
+                        name: 'setatus',
+                        render: function(data) {
+                            if (data === 'on') {
+                                return '<span class="rt-badge rt-badge-success">Aktif</span>';
+                            }
+                            return '<span class="rt-badge rt-badge-danger">Nonaktif</span>';
+                        }
                     },
                     {
                         className: 'dt-control',
@@ -147,20 +154,11 @@
                 }
             });
 
-            $("#nikuser").keypress(function (e) {
-                var nik = $("#nikuser").val(); 
-            
-                if (e.keyCode === 13 && nik) {
-                    getUserByNIK(nik);
-                }
-            });
-
             $("#frm-user").submit(function(e) {
                 e.preventDefault();
                 var d = $(this).serialize();
 
                 if (edit) {
-
                     $.ajax({
                         url: APP_BACKEND + "admin/edit_user",
                         type: 'PUT',
@@ -172,17 +170,14 @@
                     }).done(function(resp) {
                         $("#userModal").modal("toggle");
                         if (resp.success) {
-
                             fireAlert("success", resp.message).then(function() {
                                 location.reload();
                             });
                         } else {
                             fireAlert("error", resp.message);
                         }
-
                     });
                 } else {
-
                     action_data(APP_BACKEND + "admin/createuser", "POST", d, key).done(function(resp) {
                         if (resp.success) {
                             $("#userModal").modal("toggle");
@@ -194,13 +189,12 @@
                         }
                     });
                 }
-
             });
 
             $("#btn-reset").click(function() {
-                var pass = $("#passuser").val();
+                var pass = ($("#passuser").val() || "").trim();
                 var id_user = $("#id_user").val();
-                if (!pass == "" || !pass == null) {
+                if (pass !== "") {
                     var d = {
                         id: id_user,
                         password: pass
@@ -237,7 +231,7 @@
 
             action_data(APP_BACKEND + "admin/alldept", "GET", null, key).done(function(resp) {
                 if (resp.success) {
-                    var sel = select = document.getElementById('department');
+                    var sel = document.getElementById('department');
                     for (var p in resp.data) {
                         var opt = document.createElement('option');
                         opt.value = resp.data[p].id;
@@ -253,7 +247,7 @@
         function allRole() {
             action_data(APP_BACKEND + "admin/allrole", "GET", null, key).done(function(resp) {
                 if (resp.success) {
-                    var sel = select = document.getElementById('role');
+                    var sel = document.getElementById('role');
                     for (var p in resp.data) {
                         var opt = document.createElement('option');
                         opt.value = resp.data[p].id;
@@ -279,29 +273,4 @@
             }
             newrow = newrow + "</dl>"
             return newrow;
-        }
-
-        function getUserByNIK(nik) {
-            $.ajax({
-                url: APP_BACKEND + 'admin/getUserByNik/' + nik,
-                type: "GET",
-                beforeSend: function(xhr) {
-                    xhr.setRequestHeader("Authorization", "Bearer " + key);
-                },
-                dataType: 'json',
-                success: function(resp) {
-                    if (resp.success) {
-                        $('#inputuser').val(resp.datas.nama);
-                        $('#emailuser').val(resp.datas.email);
-                    } else {
-                        alert(resp.message);
-                        $("#frm-user").trigger('reset');
-                        $('#nikuser').focus();
-                    }
-                }
-                ,
-                error: function() {
-                    alert("Terjadi kesalahan dalam mengambil data");
-                }
-            });
         }

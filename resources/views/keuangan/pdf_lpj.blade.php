@@ -35,18 +35,11 @@
             style="float: left; width: 80px; height: auto; margin-right: 15px;">
         <br>
         <h2 style="margin: 0;">Laporan Keuangan RT.17 RW.10</h2>
-        <h3 style="margin: 2;">Perum Pasuruan Anggun Sejahtera</h3>
+        <h3 style="margin: 2px;">Perum Pasuruan Anggun Sejahtera</h3>
     </div>
     <br>
     <br>
-    <p style="text-align: left; margin-bottom:-1%"><strong>Periode:</strong> {{ $tgl_awal }} - {{ $tgl_akhir }}
-    </p>
-    @php
-        function formatToFloat($value)
-        {
-            return (float) str_replace(',', '.', str_replace('.', '', $value));
-        }
-    @endphp
+    <p style="text-align: left; margin-bottom: -1%"><strong>Periode:</strong> {{ $tgl_awal }} - {{ $tgl_akhir }}</p>
 
     <table border="1">
         <thead>
@@ -60,16 +53,16 @@
         </thead>
         <tbody>
             @php
-                $totalMasuk = 0;
-                $totalKeluar = 0;
-                $totalSaldo = 0;
+                $totalMasuk = 0.0;
+                $totalKeluar = 0.0;
+                $totalSaldo = 0.0;
             @endphp
 
             @foreach ($dataTransaksi as $row)
                 @php
-                    $masuk = formatToFloat($row['masuk']);
-                    $keluar = formatToFloat($row['keluar']);
-                    $saldo = formatToFloat($row['saldo']);
+                    $masuk = (float) $row['masuk'];
+                    $keluar = (float) $row['keluar'];
+                    $saldo = (float) $row['saldo'];
 
                     $totalMasuk += $masuk;
                     $totalKeluar += $keluar;
@@ -86,7 +79,7 @@
         </tbody>
         <tfoot>
             <tr>
-                <td colspan="2" style="text-align: center"><strong>T o t a l :</strong></td>
+                <td colspan="2" style="text-align: center"><strong>Total :</strong></td>
                 <td style="text-align: right"><strong>{{ number_format($totalMasuk, 2, ',', '.') }}</strong></td>
                 <td style="text-align: right"><strong>{{ number_format($totalKeluar, 2, ',', '.') }}</strong></td>
                 <td style="text-align: right"><strong>{{ number_format($totalSaldo, 2, ',', '.') }}</strong></td>
@@ -94,11 +87,10 @@
         </tfoot>
     </table>
 
-    <!-- Logo di bawah tabel -->
     <div style="text-align: right; margin-top: 20px; margin-right: 40px;">
         <p>Mengetahui,</p>
-        <img src="{{ public_path('assets/img/mengetahui.png') }}" alt="logo"
-            style="width: 70px; height: auto; margin-top:-10px">
+        <img src="{{ public_path('assets/img/mengetahui.png') }}" alt="mengetahui"
+            style="width: 70px; height: auto; margin-top: -10px">
     </div>
 </body>
 

@@ -2,14 +2,9 @@
 
 namespace App\Providers;
 
-use Illuminate\Support\ServiceProvider;
-// use App\Models\Sanctum\PersonalAccessToken;
-// use Laravel\Sanctum\Sanctum;
-use Illuminate\Support\Facades\Event;
-use JeroenNoten\LaravelAdminLte\Events\BuildingMenu;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Gate;
 use App\Models\User;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
 {

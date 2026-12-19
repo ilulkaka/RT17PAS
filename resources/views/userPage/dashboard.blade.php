@@ -1,97 +1,150 @@
+@extends('layout.app')
 @section('plugins.Select2', true)
 @section('plugins.Chartjs', true)
-@extends('layout.app')
-
-{{-- Customize layout sections --}}
 
 @section('content_header_title', 'Dashboard')
 
-{{-- Content body: main page content --}}
-
 @section('content_body')
+    <div class="rt-hero">
+        <div class="rt-hero-inner">
+            <div class="rt-hero-brand">
+                <img src="{{ asset('assets/img/RT17_Logo.png') }}" alt="Logo RT 17 PAS" class="rt-hero-logo">
+                <div>
+                    <h2 class="rt-hero-title">Halo, {{ Auth::user()->name ?? 'Pengurus' }}!</h2>
+                    <p class="rt-hero-subtitle">Ringkasan keuangan &amp; data warga Perum Pasuruan Anggun Sejahtera RT 17.</p>
+                </div>
+            </div>
+            <div class="rt-hero-date">
+                <i class="far fa-calendar-alt"></i>
+                <span>{{ date('d F Y') }}</span>
+            </div>
+        </div>
+    </div>
+
     <div class="row">
-        <div class="col-lg-3 col-6">
-            <!-- small box -->
-            <div class="small-box bg-info">
-                <div class="inner">
-                    <h3 id="saldo">0</h3>
+        <div class="col-xl-3 col-md-6 mb-3">
+            <div class="rt-stat-card stat-teal">
+                <div class="rt-stat-top">
+                    <div>
+                        <p class="rt-stat-label">Saldo Kas</p>
+                        <h3 class="rt-stat-value" id="saldo">Rp 0</h3>
+                    </div>
+                    <div class="rt-stat-icon">
+                        <i class="fas fa-wallet"></i>
+                    </div>
+                </div>
+                <a href="{{ url('keuangan/rpt/list_lpj') }}" class="rt-stat-link">
+                    <span>Lihat Laporan LPJ</span>
+                    <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
 
-                    <p>Saldo</p>
+        <div class="col-xl-3 col-md-6 mb-3">
+            <div class="rt-stat-card stat-green">
+                <div class="rt-stat-top">
+                    <div>
+                        <p class="rt-stat-label">Pemasukan Bulan Ini</p>
+                        <h3 class="rt-stat-value" id="pemasukan_bulan_ini">Rp 0</h3>
+                    </div>
+                    <div class="rt-stat-icon">
+                        <i class="fas fa-arrow-circle-down"></i>
+                    </div>
                 </div>
-                <div class="icon">
-                    <i class="fas fa-chart-bar"></i>
-                </div>
-                <a href="{{ url('undermaintenance') }}" class="small-box-footer">More info <i
-                        class="fas fa-arrow-circle-right"></i></a>
+                <a href="{{ url('keuangan/rpt/list_lpj') }}" class="rt-stat-link">
+                    <span>Detail Pemasukan</span>
+                    <i class="fas fa-arrow-right"></i>
+                </a>
             </div>
         </div>
-        <!-- ./col -->
-        <div class="col-lg-3 col-6">
-            <!-- small box -->
-            <div class="small-box bg-success">
-                <div class="inner">
-                    <h3 id="pemasukan_bulan_ini">0</h3>
-                    <p>Pemasukan bulan ini</p>
-                </div>
-                <div class="icon">
-                    <i class="fas fa-luggage-cart"></i>
-                </div>
-                <a href="{{ url('undermaintenance') }}" class="small-box-footer">More info <i
-                        class="fas fa-arrow-circle-right"></i></a>
-            </div>
-        </div>
-        <!-- ./col -->
-        <div class="col-lg-3 col-6">
-            <!-- small box -->
-            <div class="small-box bg-warning">
-                <div class="inner">
-                    <!-- <h3>Detail</h3> -->
-                    <h3 id="pengeluaran_bulan_ini">0</h3>
 
-                    <p>Pengeluaran bulan ini</p>
+        <div class="col-xl-3 col-md-6 mb-3">
+            <div class="rt-stat-card stat-amber">
+                <div class="rt-stat-top">
+                    <div>
+                        <p class="rt-stat-label">Pengeluaran Bulan Ini</p>
+                        <h3 class="rt-stat-value" id="pengeluaran_bulan_ini">Rp 0</h3>
+                    </div>
+                    <div class="rt-stat-icon">
+                        <i class="fas fa-arrow-circle-up"></i>
+                    </div>
                 </div>
-                <div class="icon">
-                    <i class="fas fa-percent"></i>
-                </div>
-                <a href="{{ url('undermaintenance') }}" class="small-box-footer">More info <i
-                        class="fas fa-arrow-circle-right"></i></a>
+                <a href="{{ url('keuangan/rpt/list_lpj') }}" class="rt-stat-link">
+                    <span>Detail Pengeluaran</span>
+                    <i class="fas fa-arrow-right"></i>
+                </a>
             </div>
         </div>
-        <!-- ./col -->
-        <div class="col-lg-3 col-6">
-            <!-- small box -->
-            <div class="small-box bg-danger">
-                <div class="inner">
-                    <h3 id="warga_terdaftar"></h3>
 
-                    <p>Total Warga terdaftar</p>
+        <div class="col-xl-3 col-md-6 mb-3">
+            <div class="rt-stat-card stat-rose">
+                <div class="rt-stat-top">
+                    <div>
+                        <p class="rt-stat-label">Warga Terdaftar</p>
+                        <h3 class="rt-stat-value" id="warga_terdaftar">0</h3>
+                    </div>
+                    <div class="rt-stat-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
                 </div>
-                <div class="icon">
-                    <i class="fas fa-clock"></i>
-                </div>
-                <a href="{{ url('datas/list_warga') }}" class="small-box-footer">More info <i
-                        class="fas fa-arrow-circle-right"></i></a>
+                <a href="{{ url('datas/list_warga') }}" class="rt-stat-link">
+                    <span>Kelola Data Warga</span>
+                    <i class="fas fa-arrow-right"></i>
+                </a>
             </div>
         </div>
-        <!-- ./col -->
     </div>
-    <div class="col-md-12" style="margin-top: -15px">
-        <marquee id="marqueeExpres" behavior="scroll" direction="left">
-            <b>
-                RT 17 PAS
-            </b>
-        </marquee>
+
+    <div class="rt-section-title">
+        <i class="fas fa-bolt text-teal"></i>
+        <span>Akses Cepat</span>
     </div>
-    
+
+    <div class="row">
+        <div class="col-lg-4 col-md-6 mb-3">
+            <a href="{{ url('keuangan/frm_iuran_warga') }}" class="rt-action-card">
+                <div class="rt-action-icon" style="background:#f0fdfa; color:#0f766e;">
+                    <i class="fas fa-receipt"></i>
+                </div>
+                <div>
+                    <p class="rt-action-title">Iuran Warga</p>
+                    <p class="rt-action-desc">Input &amp; rekap iuran per blok dan cetak PDF.</p>
+                </div>
+                <i class="fas fa-chevron-right rt-action-arrow"></i>
+            </a>
+        </div>
+
+        <div class="col-lg-4 col-md-6 mb-3">
+            <a href="{{ url('keuangan/frm_lpj') }}" class="rt-action-card">
+                <div class="rt-action-icon" style="background:#f0fdf4; color:#16a34a;">
+                    <i class="fas fa-file-invoice-dollar"></i>
+                </div>
+                <div>
+                    <p class="rt-action-title">Entry LPJ</p>
+                    <p class="rt-action-desc">Catat transaksi pemasukan dan pengeluaran kas.</p>
+                </div>
+                <i class="fas fa-chevron-right rt-action-arrow"></i>
+            </a>
+        </div>
+
+        <div class="col-lg-4 col-md-6 mb-3">
+            <a href="{{ url('datas/list_warga') }}" class="rt-action-card">
+                <div class="rt-action-icon" style="background:#fff1f2; color:#e11d48;">
+                    <i class="fas fa-address-book"></i>
+                </div>
+                <div>
+                    <p class="rt-action-title">Data Warga</p>
+                    <p class="rt-action-desc">Lihat, tambah, dan perbarui data warga RT 17.</p>
+                </div>
+                <i class="fas fa-chevron-right rt-action-arrow"></i>
+            </a>
+        </div>
+    </div>
 @stop
 
-{{-- Push extra CSS --}}
 @push('css')
     <link rel="stylesheet" href="{{ asset('css/dashboard.css') }}">
 @endpush
-
-
-{{-- Push extra scripts --}}
 
 @push('js')
     <script src="{{ asset('js/dashboard.js') }}"></script>

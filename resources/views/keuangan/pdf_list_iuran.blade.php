@@ -242,9 +242,7 @@
                 {{-- LOGO KIRI --}}
                 <td class="logo-wrapper">
 
-                    {{-- <img src="{{ public_path('img/RT17_Logo.png') }}" class="logo"> --}}
-                    <img src="{{ public_path('assets/img/RT17_Logo.png') }}" alt="logo"
-                        style="width: auto; height: auto;">
+                    <img src="{{ public_path('assets/img/RT17_Logo.png') }}" alt="logo" class="logo">
                 </td>
 
 

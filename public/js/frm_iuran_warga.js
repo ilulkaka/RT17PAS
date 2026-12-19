@@ -6,11 +6,11 @@ $(document).ready(function () {
 
     let tahun = $("#periode").val();
     let blok1 = "All";
-    loadTable(tahun, blok1); // Panggil loadTable dengan tahun yang sudah dipilih
+    loadTable(tahun, blok1);
 
     $("#btn_reload").on("click", function () {
         let tahun = $("#periode").val();
-        let blok1 = $("#selectblok").val();
+        let blok1 = $("#selectblok").val() || "All";
         loadTable(tahun, blok1);
     });
 
@@ -28,13 +28,16 @@ $(document).ready(function () {
         window.open(url, "_blank");
     });
 
-    document.getElementById("blok").addEventListener("input", function (e) {
-        let value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "");
-        if (value.length > 2) {
-            value = value.slice(0, 3) + "/" + value.slice(3);
-        }
-        e.target.value = value;
-    });
+    const blokInput = document.getElementById("blok");
+    if (blokInput) {
+        blokInput.addEventListener("input", function (e) {
+            let value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+            if (value.length > 3) {
+                value = value.slice(0, 3) + "/" + value.slice(3, 5);
+            }
+            e.target.value = value;
+        });
+    }
 
     $("#periode_awal").on("change", function () {
         $("#periode_akhir").val($(this).val());
@@ -45,7 +48,12 @@ $(document).ready(function () {
         hitungJumlahBulan();
     });
 
-    $("#add_iuran").on("click", function () {
+    $("#nominal").on("input change", function () {
+        hitungJumlahBulan();
+    });
+
+    $("#add_iuran").on("click", function (e) {
+        e.preventDefault();
         $("#modal_add_iuran").modal("show");
     });
 
@@ -60,17 +68,27 @@ $(document).ready(function () {
                 xhr.setRequestHeader("Authorization", "Bearer " + key);
             },
             data: datas,
-        }).done(function (resp) {
-            if (resp.success) {
-                fireAlert("success", resp.message);
-                $("#frmAddIuran")[0].reset();
-                table.ajax.reload(null, false);
+        })
+            .done(function (resp) {
+                if (resp.success) {
+                    fireAlert("success", resp.message);
+                    $("#frmAddIuran")[0].reset();
+                    $("#cou").text("");
+                    table.ajax.reload(null, false);
+                } else {
+                    infoFireAlert("error", resp.message);
+                }
+            })
+            .fail(function (xhr) {
+                const msg =
+                    xhr.responseJSON && xhr.responseJSON.message
+                        ? xhr.responseJSON.message
+                        : "Terjadi kesalahan saat menyimpan data iuran.";
+                infoFireAlert("error", msg);
+            })
+            .always(function () {
                 $("#btn_submit").prop("disabled", false).text("Simpan");
-            } else {
-                infoFireAlert("error", resp.message);
-                $("#btn_submit").prop("disabled", false).text("Simpan");
-            }
-        });
+            });
     });
 
     $("#tb_list_iuran")
@@ -86,7 +104,8 @@ $(document).ready(function () {
             $("#modal_detail_iuran_warga").modal("show");
         });
 
-    $("#tb_detail_iuran_warga").on("click", ".btn-hapus", function () {
+    $("#tb_detail_iuran_warga").on("click", ".btn-hapus", function (e) {
+        e.preventDefault();
         var row = $(this).closest("tr");
         var datas = detailIuranWarga.row(row).data();
 
@@ -102,11 +121,8 @@ $(document).ready(function () {
         }).then((result) => {
             if (result.value) {
                 $.ajax({
-                    type: "delete",
-                    url:
-                        APP_BACKEND +
-                        "keuangan/del_iuran_warga/" +
-                        datas.id_iuran,
+                    type: "DELETE",
+                    url: APP_BACKEND + "keuangan/del_iuran_warga/" + datas.id_iuran,
                     beforeSend: function (xhr) {
                         xhr.setRequestHeader("Authorization", "Bearer " + key);
                     },
@@ -116,17 +132,14 @@ $(document).ready(function () {
                         if (resp.success) {
                             fireAlert("success", resp.message);
                             detailIuranWarga.ajax.reload(null, false);
+                            table.ajax.reload(null, false);
                         } else {
                             infoFireAlert("error", resp.message);
                         }
                     })
                     .fail(function () {
-                        $("#error").html(
-                            "<div class='alert alert-danger'><div>Tidak dapat terhubung ke server !!!</div></div>",
-                        );
+                        infoFireAlert("error", "Tidak dapat terhubung ke server!");
                     });
-            } else {
-                console.log("❌ User pilih No, tidak ada perubahan.");
             }
         });
     });
@@ -147,7 +160,6 @@ function getDetailIuranWarga() {
                 url: APP_BACKEND + "keuangan/detail_iuran_warga",
                 type: "GET",
                 beforeSend: function (xhr) {
-                    // $("#btn_reload").attr("disabled", true);
                     xhr.setRequestHeader("Authorization", "Bearer " + key);
                 },
                 data: function (d) {
@@ -155,12 +167,6 @@ function getDetailIuranWarga() {
                     d.blok = $("#diw_blok").text();
                     d.select_blok = $("#selectblok").val();
                 },
-                // complete: function() {
-                //     $("#btn_reload").attr("disabled", false);
-                // },
-                // error: function() {
-                //     $("#btn_reload").attr("disabled", false);
-                // }
             },
             columnDefs: [
                 {
@@ -171,11 +177,10 @@ function getDetailIuranWarga() {
                 {
                     targets: [5],
                     data: null,
-                    defaultContent:
-                        "<a href='#' class='btn btn-sm btn-hapus'>Hapus</a>",
+                    className: "text-center",
+                    defaultContent: "<button type='button' class='btn btn-sm btn-hapus'><i class='fas fa-trash mr-1'></i>Hapus</button>",
                 },
             ],
-
             columns: [
                 {
                     data: "id_iuran",
@@ -185,19 +190,7 @@ function getDetailIuranWarga() {
                     data: "tgl_bayar",
                     name: "tgl_bayar",
                     className: "text-left",
-                    render: function (data, type, row) {
-                        if (!data) return "-";
-
-                        let dateObj = new Date(data);
-                        let day = String(dateObj.getDate()).padStart(2, "0");
-                        let month = String(dateObj.getMonth() + 1).padStart(
-                            2,
-                            "0",
-                        );
-                        let year = dateObj.getFullYear();
-
-                        return `${day}-${month}-${year}`;
-                    },
+                    render: formatTanggal,
                 },
                 {
                     data: "nominal",
@@ -207,19 +200,7 @@ function getDetailIuranWarga() {
                     data: "periode",
                     name: "periode",
                     className: "text-left",
-                    render: function (data, type, row) {
-                        if (!data) return "-";
-
-                        let dateObj = new Date(data);
-                        let day = String(dateObj.getDate()).padStart(2, "0");
-                        let month = String(dateObj.getMonth() + 1).padStart(
-                            2,
-                            "0",
-                        );
-                        let year = dateObj.getFullYear();
-
-                        return `${day}-${month}-${year}`;
-                    },
+                    render: formatTanggal,
                 },
                 {
                     data: "inputor",
@@ -230,9 +211,17 @@ function getDetailIuranWarga() {
     }
 }
 
-var table; // Deklarasikan variabel `table` di sini
+function formatTanggal(data) {
+    if (!data) return "-";
+    let dateObj = new Date(data);
+    let day = String(dateObj.getDate()).padStart(2, "0");
+    let month = String(dateObj.getMonth() + 1).padStart(2, "0");
+    let year = dateObj.getFullYear();
+    return `${day}-${month}-${year}`;
+}
 
-// Fungsi untuk membuat kolom dinamis berdasarkan tahun
+var table;
+
 function generateColumns(tahun) {
     let columns = [{ data: "blok", title: "Blok" }];
 
@@ -247,7 +236,6 @@ function generateColumns(tahun) {
         });
     }
 
-    // Tambahkan kolom aksi (tombol klik)
     columns.push({
         data: null,
         title: "Aksi",
@@ -256,12 +244,7 @@ function generateColumns(tahun) {
         orderable: false,
         searchable: false,
         render: function (data, type, row) {
-            return `<button class="btn btn-sm btn-info btn-detail rounded-0" data-blok="${row.blok}">Detail</button>`;
-            // return `
-            //     <button class="btn btn-sm btn-info" onclick="detail('${row.blok}')">Detail</button>
-            //     <button class="btn btn-sm btn-warning" onclick="edit('${row.blok}')">Edit</button>
-            //     <button class="btn btn-sm btn-danger" onclick="hapus('${row.blok}')">Hapus</button>
-            // `;
+            return `<button class="btn btn-sm btn-edit btn-detail" data-blok="${row.blok}"><i class="fas fa-eye mr-1"></i>Detail</button>`;
         },
     });
 
@@ -271,7 +254,7 @@ function generateColumns(tahun) {
 function loadTable(tahun, blok1) {
     if (table) {
         table.destroy();
-        $("#tb_list_iuran").empty(); // kosongkan thead & tbody
+        $("#tb_list_iuran").empty();
     }
 
     table = $("#tb_list_iuran").DataTable({
@@ -286,9 +269,9 @@ function loadTable(tahun, blok1) {
                 $("#btn_reload").attr("disabled", true);
                 xhr.setRequestHeader("Authorization", "Bearer " + key);
             },
-            type: "GET", // atau POST jika di backend pakai POST
+            type: "GET",
             data: function (d) {
-                d.periode = tahun; // kirim tahun yang dipilih
+                d.periode = tahun;
                 d.blok1 = blok1;
             },
             complete: function () {
@@ -299,34 +282,35 @@ function loadTable(tahun, blok1) {
             },
         },
         columns: generateColumns(tahun),
-        scrollX: true, // agar bisa scroll ke kanan
-        ordering: false,
+        scrollX: true,
     });
 }
 
 function hitungJumlahBulan() {
     let periodeAwal = $("#periode_awal").val();
     let periodeAkhir = $("#periode_akhir").val();
-    let nominal = $("#nominal").val();
+    let nominal = parseFloat($("#nominal").val()) || 0;
 
     if (!periodeAwal || !periodeAkhir) {
         $("#jml_bulan").val("");
+        $("#i_total").val("");
+        $("#cou").text("");
         return;
     }
 
     let [tahunAwal, bulanAwal] = periodeAwal.split("-").map(Number);
     let [tahunAkhir, bulanAkhir] = periodeAkhir.split("-").map(Number);
 
-    let jumlahBulan =
-        (tahunAkhir - tahunAwal) * 12 + (bulanAkhir - bulanAwal) + 1;
+    let jumlahBulan = (tahunAkhir - tahunAwal) * 12 + (bulanAkhir - bulanAwal) + 1;
 
-    // Jika periode akhir lebih kecil dari periode awal
     if (jumlahBulan <= 0) {
         $("#jml_bulan").val("");
+        $("#i_total").val("");
+        $("#cou").text("");
         return;
     }
 
     $("#jml_bulan").val(jumlahBulan);
     $("#i_total").val(jumlahBulan * nominal);
-    $("#cou").html(jumlahBulan + "bln");
+    $("#cou").text(jumlahBulan + "bln");
 }
