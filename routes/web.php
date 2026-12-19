@@ -30,6 +30,7 @@ Route::middleware(['auth:sanctum', 'ability:admin,keuangan'])->group(function ()
 
     Route::get('keuangan/frm_iuran_warga', [PageController::class, 'frmIuranWarga']);
     Route::get('keuangan/pdf_list_iuran/{periode}', [PageController::class, 'pdfListIuran']);
+    Route::get('keuangan/closing', [PageController::class, 'closing']);
 });
 
 // Admin

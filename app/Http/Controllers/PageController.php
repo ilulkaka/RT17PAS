@@ -66,6 +66,11 @@ class PageController extends Controller
         return view('keuangan.list_lpj');
     }
 
+    public function closing()
+    {
+        return view('keuangan.closing');
+    }
+
     public function listIuranWarga()
     {
         return view('guest.list_iuran_warga');

@@ -101,7 +101,7 @@
     </div>
 
     <div class="row">
-        <div class="col-lg-4 col-md-6 mb-3">
+        <div class="col-xl-3 col-md-6 mb-3">
             <a href="{{ url('keuangan/frm_iuran_warga') }}" class="rt-action-card">
                 <div class="rt-action-icon" style="background:#f0fdfa; color:#0f766e;">
                     <i class="fas fa-receipt"></i>
@@ -114,7 +114,7 @@
             </a>
         </div>
 
-        <div class="col-lg-4 col-md-6 mb-3">
+        <div class="col-xl-3 col-md-6 mb-3">
             <a href="{{ url('keuangan/frm_lpj') }}" class="rt-action-card">
                 <div class="rt-action-icon" style="background:#f0fdf4; color:#16a34a;">
                     <i class="fas fa-file-invoice-dollar"></i>
@@ -127,7 +127,20 @@
             </a>
         </div>
 
-        <div class="col-lg-4 col-md-6 mb-3">
+        <div class="col-xl-3 col-md-6 mb-3">
+            <a href="{{ url('keuangan/closing') }}" class="rt-action-card">
+                <div class="rt-action-icon" style="background:#fffbeb; color:#d97706;">
+                    <i class="fas fa-lock"></i>
+                </div>
+                <div>
+                    <p class="rt-action-title">Closing Bulanan</p>
+                    <p class="rt-action-desc">Tutup buku &amp; simpan saldo ke bulan berikutnya.</p>
+                </div>
+                <i class="fas fa-chevron-right rt-action-arrow"></i>
+            </a>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-3">
             <a href="{{ url('datas/list_warga') }}" class="rt-action-card">
                 <div class="rt-action-icon" style="background:#fff1f2; color:#e11d48;">
                     <i class="fas fa-address-book"></i>

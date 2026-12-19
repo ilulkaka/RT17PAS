@@ -362,6 +362,12 @@ return [
                     'can' => ['sect-pengurus'],
                     'active' => ['keuangan/rpt*'],
                 ],
+                [
+                    'text' => 'Closing Bulanan',
+                    'url' => 'keuangan/closing',
+                    'icon' => 'fas fa-lock nav-icon',
+                    'can' => ['role-admin'],
+                ],
             ],
         ],
         [

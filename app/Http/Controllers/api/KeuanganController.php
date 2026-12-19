@@ -391,4 +391,198 @@ class KeuanganController extends Controller
             ];
         }
     }
+
+    public function previewClosing(Request $request)
+    {
+        try {
+            $request->validate([
+                'periode' => 'required|date_format:Y-m',
+            ]);
+
+            $summary = $this->hitungRingkasanClosing($request->periode);
+
+            return response()->json([
+                'success' => true,
+                'data' => $summary,
+            ]);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return response()->json([
+                'success' => false,
+                'message' => collect($e->errors())->flatten()->first() ?? 'Periode tidak valid.',
+            ], 422);
+        } catch (\Throwable $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Gagal memuat ringkasan closing.',
+                'error' => $e->getMessage(),
+            ], 500);
+        }
+    }
+
+    public function prosesClosing(Request $request)
+    {
+        try {
+            $request->validate([
+                'periode' => 'required|date_format:Y-m',
+                'overwrite' => 'nullable|boolean',
+            ]);
+
+            $overwrite = $request->boolean('overwrite');
+            $user = $request->user();
+            $summary = $this->hitungRingkasanClosing($request->periode);
+
+            if ($summary['already_exists'] && !$overwrite) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Data beginning untuk periode ' . $summary['next_periode_label'] . ' sudah ada di tb_beginning. Aktifkan opsi timpa jika ingin memperbarui nilainya.',
+                    'data' => $summary,
+                ], 422);
+            }
+
+            $record = null;
+            $action = 'closing_insert';
+
+            DB::transaction(function () use ($summary, $user, &$record, &$action) {
+                $existing = BeginningModel::where('periode', $summary['next_periode'])->first();
+
+                if ($existing) {
+                    $existing->update([
+                        'nominal' => $summary['saldo_akhir'],
+                        'input_by' => $user->name,
+                    ]);
+                    $record = $existing;
+                    $action = 'closing_update';
+                } else {
+                    $nextSeq = ((int) BeginningModel::max('seq')) + 1;
+                    $record = BeginningModel::create([
+                        'id_beginning' => (string) Str::uuid(),
+                        'periode' => $summary['next_periode'],
+                        'nominal' => $summary['saldo_akhir'],
+                        'seq' => $nextSeq,
+                        'input_by' => $user->name,
+                    ]);
+                    $action = 'closing_insert';
+                }
+
+                LogModel::create([
+                    'id_log' => (string) Str::uuid(),
+                    'user_id' => $user->id,
+                    'user_name' => $user->name,
+                    'activity' => $action,
+                    'message' => json_encode([
+                        'closing_periode' => $summary['periode'],
+                        'next_periode' => $summary['next_periode'],
+                        'saldo_awal' => $summary['saldo_awal'],
+                        'total_masuk' => $summary['total_masuk'],
+                        'total_keluar' => $summary['total_keluar'],
+                        'saldo_akhir' => $summary['saldo_akhir'],
+                    ]),
+                ]);
+            });
+
+            $message = $action === 'closing_update'
+                ? 'Closing berhasil! Beginning periode ' . $summary['next_periode_label'] . ' berhasil diperbarui di tb_beginning.'
+                : 'Closing berhasil! Saldo akhir ' . $summary['periode_label'] . ' disimpan sebagai beginning ' . $summary['next_periode_label'] . ' di tb_beginning.';
+
+            return response()->json([
+                'success' => true,
+                'message' => $message,
+                'data' => [
+                    'summary' => $summary,
+                    'beginning' => $record,
+                    'action' => $action,
+                ],
+            ]);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return response()->json([
+                'success' => false,
+                'message' => collect($e->errors())->flatten()->first() ?? 'Input tidak valid.',
+                'errors' => $e->errors(),
+            ], 422);
+        } catch (\Throwable $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Terjadi kesalahan saat proses closing.',
+                'error' => $e->getMessage(),
+            ], 500);
+        }
+    }
+
+    public function listBeginning(Request $request)
+    {
+        $draw = $request->input('draw');
+        $start = (int) $request->input('start', 0);
+        $length = (int) $request->input('length', 12);
+        $search = $request->input('search.value', '');
+
+        $baseQuery = BeginningModel::when($search, function ($q) use ($search) {
+            $q->where('periode', 'like', '%' . $search . '%')
+                ->orWhere('input_by', 'like', '%' . $search . '%');
+        });
+
+        $count = (clone $baseQuery)->count();
+
+        $datas = $baseQuery
+            ->orderBy('periode', 'desc')
+            ->skip($start)
+            ->take($length)
+            ->get();
+
+        return [
+            'draw' => $draw,
+            'recordsTotal' => $count,
+            'recordsFiltered' => $count,
+            'data' => $datas,
+        ];
+    }
+
+    private function hitungRingkasanClosing(string $periode): array
+    {
+        $closingStart = Carbon::createFromFormat('!Y-m', $periode)->startOfMonth();
+        $closingEnd = $closingStart->copy()->endOfMonth();
+        $nextMonth = $closingStart->copy()->addMonth()->startOfMonth();
+
+        $startDate = $closingStart->toDateString();
+        $endDate = $closingEnd->toDateString();
+        $nextPeriode = $nextMonth->toDateString();
+
+        $saldoAwal = (float) (BeginningModel::where('periode', $startDate)->value('nominal') ?? 0);
+        $hasBeginningAwal = BeginningModel::where('periode', $startDate)->exists();
+
+        $agregat = LpjModel::whereBetween('tgl_transaksi', [$startDate, $endDate])
+            ->selectRaw("
+                COALESCE(SUM(CASE WHEN jenis = 'Masuk' THEN nominal ELSE 0 END), 0) as total_masuk,
+                COALESCE(SUM(CASE WHEN jenis = 'Keluar' THEN nominal ELSE 0 END), 0) as total_keluar,
+                COUNT(*) as jumlah_transaksi
+            ")
+            ->first();
+
+        $totalMasuk = (float) ($agregat->total_masuk ?? 0);
+        $totalKeluar = (float) ($agregat->total_keluar ?? 0);
+        $jumlahTransaksi = (int) ($agregat->jumlah_transaksi ?? 0);
+        $saldoAkhir = $saldoAwal + $totalMasuk - $totalKeluar;
+
+        $existingNext = BeginningModel::where('periode', $nextPeriode)->first();
+
+        $closingLabel = $closingStart->locale('id')->translatedFormat('F Y');
+        $nextLabel = $nextMonth->locale('id')->translatedFormat('F Y');
+
+        return [
+            'periode' => $periode,
+            'periode_label' => $closingLabel,
+            'tgl_awal' => $startDate,
+            'tgl_akhir' => $endDate,
+            'next_periode' => $nextPeriode,
+            'next_periode_label' => $nextLabel,
+            'has_beginning_awal' => $hasBeginningAwal,
+            'saldo_awal' => $saldoAwal,
+            'total_masuk' => $totalMasuk,
+            'total_keluar' => $totalKeluar,
+            'jumlah_transaksi' => $jumlahTransaksi,
+            'saldo_akhir' => $saldoAkhir,
+            'already_exists' => $existingNext !== null,
+            'existing_nominal' => $existingNext ? (float) $existingNext->nominal : null,
+            'existing_input_by' => $existingNext?->input_by,
+        ];
+    }
 }

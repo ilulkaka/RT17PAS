@@ -36,6 +36,11 @@ Route::middleware(['auth:sanctum', 'abilities:admin'])->group(function () {
     Route::put('admin/edit_role', [Users::class, 'edit_role']);
     Route::delete('admin/del_role/{id}', [Users::class, 'del_role']);
     Route::get('admin/allrole', [Users::class, 'getAllRole']);
+
+    // Closing
+    Route::get('keuangan/preview_closing', [KeuanganController::class, 'previewClosing']);
+    Route::post('keuangan/proses_closing', [KeuanganController::class, 'prosesClosing']);
+    Route::get('keuangan/list_beginning', [KeuanganController::class, 'listBeginning']);
 });
 
 // Authenticated User
