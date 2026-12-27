@@ -31,13 +31,12 @@ class AuthController extends Controller
                 $abilities[] = $permission->name;
             }
         }
+        $abilities = array_values(array_unique($abilities));
 
         return response()->json([
-            'token' => $user->createToken(
-                'API_TOKEN',
-                array_values(array_unique($abilities))
-            )->plainTextToken,
+            'token' => $user->createToken('API_TOKEN', $abilities)->plainTextToken,
             'user' => $user,
+            'abilities' => $abilities,
             'message' => 'Authorization Successful!',
             'success' => true,
         ]);
