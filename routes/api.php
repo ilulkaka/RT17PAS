@@ -53,19 +53,12 @@ Route::middleware(['auth:sanctum'])->group(function () {
     Route::post('user/update-pass', [Users::class, 'update_pass']);
 
     Route::get('datas/list_warga', [DatasController::class, 'listWarga']);
-    Route::get('keuangan/list_lpj', [KeuanganController::class, 'listLpj']);
 });
 
 // Data Warga
 Route::middleware(['auth:sanctum', 'ability:admin,ins_data_warga'])->group(function () {
     Route::post('datas/ins_warga', [DatasController::class, 'insWarga']);
     Route::patch('datas/edt_warga', [DatasController::class, 'edtWarga']);
-});
-
-// Keuangan - LPJ & Blok
-Route::middleware(['auth:sanctum', 'ability:admin,keuangan'])->group(function () {
-    Route::post('keuangan/ins_lpj', [KeuanganController::class, 'insLpj']);
-    Route::get('keuangan/get_blok', [KeuanganController::class, 'getBlok']);
 });
 
 // Keuangan - Iuran Warga
@@ -78,6 +71,10 @@ Route::middleware(['auth:sanctum', 'ability:admin,ins_iuran'])->group(function (
     Route::get('keuangan/list_iuran_warga', [KeuanganController::class, 'listIuranWarga']);
     Route::get('keuangan/detail_iuran_warga', [KeuanganController::class, 'detailIuranWarga']);
     Route::delete('keuangan/del_iuran_warga/{id}', [KeuanganController::class, 'delIuranWarga']);
+
+    Route::post('keuangan/ins_lpj', [KeuanganController::class, 'insLpj']);
+    Route::get('keuangan/get_blok', [KeuanganController::class, 'getBlok']);
+    Route::get('keuangan/list_lpj', [KeuanganController::class, 'listLpj']);
 });
 
 // Public / Guest API
