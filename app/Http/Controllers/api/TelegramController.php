@@ -1,39 +1,69 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\api;
 
+use App\Http\Controllers\Controller;
+use App\Models\WargaModel;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
-use App\Models\WargaModel;
 
-class TelegramBotController extends Controller
+class TelegramController extends Controller
 {
-    private function sendMessage($chatId, $message)
+    private function sendMessage(string|int $chatId, string $message): bool
     {
         $token = config('services.telegram.bot_token');
 
-        return Http::timeout(10)->post(
-            "https://api.telegram.org/bot{$token}/sendMessage",
-            [
-                'chat_id' => $chatId,
-                'text' => $message
-            ]
-        );
+        if (!$token) {
+            Log::error('Telegram bot token is not configured.');
+            return false;
+        }
+
+        try {
+            $response = Http::acceptJson()
+                ->asJson()
+                ->timeout(10)
+                ->post("https://api.telegram.org/bot{$token}/sendMessage", [
+                    'chat_id' => $chatId,
+                    'text' => $message,
+                ]);
+        } catch (ConnectionException $e) {
+            Log::error('Telegram sendMessage request failed.', [
+                'exception' => get_class($e),
+            ]);
+            return false;
+        }
+
+        if (!$response->successful() || !$response->json('ok')) {
+            Log::error('Telegram rejected sendMessage request.', [
+                'status' => $response->status(),
+                'description' => $response->json('description'),
+            ]);
+            return false;
+        }
+
+        return true;
     }
 
     public function webhook(Request $request)
     {
-        // Validasi secret webhook Telegram
         $secret = config('services.telegram.webhook_secret');
 
-        if (!$secret || !hash_equals(
-            $secret,
-            (string) $request->header('X-Telegram-Bot-Api-Secret-Token', '')
-        )) {
+        if (!$secret) {
+            Log::critical('Telegram webhook secret is not configured.');
+            return response()->json(['error' => 'Webhook belum dikonfigurasi.'], 500);
+        }
+
+        if (!hash_equals($secret, (string) $request->header('X-Telegram-Bot-Api-Secret-Token', ''))) {
+            Log::warning('Telegram webhook request has an invalid secret token.');
             return response()->json(['error' => 'Unauthorized'], 403);
         }
+
+        Log::info('Telegram webhook update received.', [
+            'update_id' => $request->input('update_id'),
+            'has_message' => $request->has('message'),
+        ]);
 
         $message = $request->input('message');
 
@@ -42,23 +72,17 @@ class TelegramBotController extends Controller
         }
 
         $chatId = data_get($message, 'chat.id');
-        $text = trim(data_get($message, 'text', ''));
+        $text = trim((string) data_get($message, 'text', ''));
 
-        // Hanya menerima pesan private
         if (data_get($message, 'chat.type') !== 'private') {
             return response()->json(['ok' => true]);
         }
 
-        if (!$chatId || !$text) {
+        if ($chatId === null || $text === '') {
             return response()->json(['ok' => true]);
         }
 
-        // =====================================
-        // COMMAND /START
-        // =====================================
-
-        if ($text === '/start') {
-
+        if (preg_match('/^\/start(?:@[A-Za-z0-9_]+)?(?:\s|$)/i', $text)) {
             $reply = "👋 Selamat Datang!\n\n"
                 . "Silakan masukkan Nomor HP dan Blok Rumah Anda.\n\n"
                 . "📱 Contoh:\n"
@@ -69,10 +93,6 @@ class TelegramBotController extends Controller
 
             return response()->json(['ok' => true]);
         }
-
-        // =====================================
-        // VALIDASI FORMAT
-        // =====================================
 
         $pattern = '/^(08[0-9]{8,11})\s+([A-Z][0-9]{2}\/[0-9]{2})$/i';
 
@@ -91,12 +111,7 @@ class TelegramBotController extends Controller
         $phone = $matches[1];
         $block = strtoupper($matches[2]);
 
-        // =====================================
-        // CARI DATA WARGA
-        // =====================================
-
         try {
-
             $warga = WargaModel::where('no_telp', $phone)
                 ->where('blok', $block)
                 ->first();
@@ -113,10 +128,6 @@ class TelegramBotController extends Controller
 
                 return response()->json(['ok' => true]);
             }
-
-            // =====================================
-            // CEK CHAT ID SUDAH TERDAFTAR
-            // =====================================
 
             if (!empty($warga->chat_id)) {
 
@@ -142,12 +153,8 @@ class TelegramBotController extends Controller
                 return response()->json(['ok' => true]);
             }
 
-            // =====================================
-            // CEK CHAT ID DIGUNAKAN WARGA LAIN
-            // =====================================
-
             $existingChat = WargaModel::where('chat_id', $chatId)
-                ->where('id', '<>', $warga->id_warga)
+                ->where('id_warga', '<>', $warga->id_warga)
                 ->exists();
 
             if ($existingChat) {
@@ -160,10 +167,6 @@ class TelegramBotController extends Controller
 
                 return response()->json(['ok' => true]);
             }
-
-            // =====================================
-            // UPDATE CHAT ID
-            // =====================================
 
             $updated = WargaModel::where('id_warga', $warga->id_warga)
                 ->whereNull('chat_id')
@@ -182,10 +185,6 @@ class TelegramBotController extends Controller
                 return response()->json(['ok' => true]);
             }
 
-            // =====================================
-            // REGISTRASI BERHASIL
-            // =====================================
-
             $reply = "✅ Registrasi Berhasil!\n\n"
                 . "👤 Nama: {$warga->nama}\n"
                 . "📱 Nomor HP: {$warga->no_telp}\n"
@@ -197,15 +196,13 @@ class TelegramBotController extends Controller
             $this->sendMessage($chatId, $reply);
 
         } catch (\Throwable $e) {
-
             Log::error('Telegram registration error', [
-                'error' => $e->getMessage()
+                'exception' => get_class($e),
             ]);
 
             $this->sendMessage(
                 $chatId,
-                "❌ Terjadi kesalahan sistem. "
-                . "Silakan coba kembali nanti."
+                "❌ Terjadi kesalahan sistem. Silakan coba kembali nanti."
             );
 
             return response()->json(['ok' => false], 500);

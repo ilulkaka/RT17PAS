@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
 
 class SetTelegramWebhook extends Command
@@ -16,21 +17,31 @@ class SetTelegramWebhook extends Command
         $token = config('services.telegram.bot_token');
         $secret = config('services.telegram.webhook_secret');
 
-        $url = config('app.url') . '/api/telegram/webhook';
+        $url = rtrim((string) config('app.url'), '/') . '/api/telegram/webhook';
 
         if (!$token || !$secret) {
             $this->error('Telegram token atau webhook secret belum diatur.');
             return self::FAILURE;
         }
 
-        $response = Http::post(
-            "https://api.telegram.org/bot{$token}/setWebhook",
-            [
-                'url' => $url,
-                'secret_token' => $secret,
-                'allowed_updates' => ['message']
-            ]
-        );
+        if (!str_starts_with($url, 'https://')) {
+            $this->error('URL webhook Telegram harus menggunakan HTTPS. Periksa APP_URL.');
+            return self::FAILURE;
+        }
+
+        try {
+            $response = Http::acceptJson()
+                ->asJson()
+                ->timeout(15)
+                ->post("https://api.telegram.org/bot{$token}/setWebhook", [
+                    'url' => $url,
+                    'secret_token' => $secret,
+                    'allowed_updates' => ['message'],
+                ]);
+        } catch (ConnectionException) {
+            $this->error('Tidak dapat terhubung ke Telegram API. Periksa koneksi server.');
+            return self::FAILURE;
+        }
 
         if ($response->successful() && $response->json('ok')) {
             $this->info('Telegram webhook berhasil didaftarkan.');
@@ -39,7 +50,8 @@ class SetTelegramWebhook extends Command
         }
 
         $this->error('Gagal mendaftarkan webhook.');
-        $this->line($response->body());
+        $this->line('HTTP status: ' . $response->status());
+        $this->line('Telegram: ' . ($response->json('description') ?? 'Tidak ada keterangan.'));
 
         return self::FAILURE;
     }
