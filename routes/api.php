@@ -5,11 +5,12 @@ use App\Http\Controllers\api\AuthController;
 use App\Http\Controllers\api\DatasController;
 use App\Http\Controllers\api\KeuanganController;
 use App\Http\Controllers\api\MobileController;
+use App\Http\Controllers\api\TelegramController;
 use App\Http\Controllers\api\Users;
 use Illuminate\Support\Facades\Route;
 
 Route::post('login', [AuthController::class, 'login']);
-
+Route::post('telegram/webhook', [TelegramController::class, 'webhook']);
 // Admin
 Route::middleware(['auth:sanctum', 'abilities:admin'])->group(function () {
     // User
