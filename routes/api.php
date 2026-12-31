@@ -44,6 +44,9 @@ Route::middleware(['auth:sanctum', 'abilities:admin'])->group(function () {
     Route::get('keuangan/preview_closing', [KeuanganController::class, 'previewClosing']);
     Route::post('keuangan/proses_closing', [KeuanganController::class, 'prosesClosing']);
     Route::get('keuangan/list_beginning', [KeuanganController::class, 'listBeginning']);
+
+    Route::delete('datas/del_warga/{id}', [DatasController::class, 'delWarga']);
+    Route::delete('datas/del_anggota_keluarga/{id}', [DatasController::class, 'delAnggotaKeluarga']);
 });
 
 // Authenticated User
@@ -53,12 +56,14 @@ Route::middleware(['auth:sanctum'])->group(function () {
     Route::post('user/update-pass', [Users::class, 'update_pass']);
 
     Route::get('datas/list_warga', [DatasController::class, 'listWarga']);
+    Route::get('datas/list_anggota_keluarga', [DatasController::class, 'listAnggotaKeluarga']);
 });
 
 // Data Warga
 Route::middleware(['auth:sanctum', 'ability:admin,ins_data_warga'])->group(function () {
     Route::post('datas/ins_warga', [DatasController::class, 'insWarga']);
     Route::patch('datas/edt_warga', [DatasController::class, 'edtWarga']);
+    Route::patch('datas/edt_anggota_keluarga/{id}', [DatasController::class, 'edtAnggotaKeluarga']);
 });
 
 // Keuangan - Iuran Warga

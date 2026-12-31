@@ -4,6 +4,47 @@
 @section('content_header_title', 'Data Warga')
 @section('content_header_subtitle', 'Kelola daftar warga Perum Pasuruan Anggun Sejahtera RT 17')
 
+<style>
+    .anggota-item {
+        border: 1px solid #e2e8f0;
+        border-left: 3px solid #17a2b8;
+        border-radius: 8px;
+        background: #f8fafc;
+        box-shadow: none;
+        transition: all .2s ease;
+    }
+
+    .anggota-item:hover {
+        border-color: #17a2b8;
+        background: #fff;
+    }
+
+    .anggota-item .card-body {
+        padding: 15px;
+    }
+
+    .anggota-item label {
+        font-size: 12px;
+        font-weight: 600;
+        color: #475569;
+        margin-bottom: 5px;
+    }
+
+    .anggota-item .form-control {
+        border-radius: 6px;
+        font-size: 13px;
+    }
+
+    .anggota-item .btn_hapus_anggota {
+        border-radius: 6px;
+    }
+
+    #btn_tambah_anggota {
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+</style>
 @section('content_body')
     <div class="row">
         <div class="col-md-12">
@@ -52,7 +93,8 @@
                                     <th>JK</th>
                                     <th>Status Tinggal</th>
                                     <th>No Telp</th>
-                                    <th>Keterangan</th>
+                                    {{-- <th>Keterangan</th> --}}
+                                    <th>Anggota Keluarga</th>
                                     <th style="width: 10%">Action</th>
                                 </tr>
                             </thead>
@@ -103,8 +145,8 @@
                             </div>
                             <div class="form-group col-md-12">
                                 <label class="form-label-strong" for="alamat">Alamat Sesuai KTP</label>
-                                <textarea name="alamat" id="alamat" rows="2" class="form-control"
-                                    placeholder="Alamat lengkap sesuai KTP" required></textarea>
+                                <textarea name="alamat" id="alamat" rows="2" class="form-control" placeholder="Alamat lengkap sesuai KTP"
+                                    required></textarea>
                             </div>
                             <div class="form-group col-md-4">
                                 <label class="form-label-strong" for="jk">Jenis Kelamin</label>
@@ -135,7 +177,28 @@
                                     placeholder="Isi keterangan jika ada..."></textarea>
                             </div>
                         </div>
+
+                        <div class="col-md-12 mt-3">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <div>
+                                    <h6 class="font-weight-bold mb-1">
+                                        <i class="fas fa-users text-info mr-2"></i>
+                                        Anggota Keluarga
+                                    </h6>
+                                    <small class="text-muted">
+                                        Tambahkan anggota keluarga yang tinggal bersama
+                                    </small>
+                                </div>
+
+                                <button type="button" class="btn btn-info btn-sm" id="btn_tambah_anggota">
+                                    <i class="fas fa-plus mr-1"></i> Tambah Anggota
+                                </button>
+                            </div>
+
+                            <div id="list_anggota_keluarga"></div>
+                        </div>
                     </div>
+
                     <div class="modal-footer">
                         <button type="button" class="btn btn-keluar" data-bs-dismiss="modal">Batal</button>
                         <button type="submit" class="btn btn-update px-4" id="btn_submit">
@@ -227,6 +290,26 @@
                                     placeholder="Isi keterangan jika ada..."></textarea>
                             </div>
                         </div>
+
+                        <div class="col-md-12 mt-3">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <div>
+                                    <h6 class="font-weight-bold mb-1">
+                                        <i class="fas fa-users text-info mr-2"></i>
+                                        Anggota Keluarga
+                                    </h6>
+                                    <small class="text-muted">
+                                        Tambahkan anggota keluarga yang tinggal bersama
+                                    </small>
+                                </div>
+
+                                <button type="button" class="btn btn-info btn-sm" id="e_btn_tambah_anggota">
+                                    <i class="fas fa-plus mr-1"></i> Tambah Anggota
+                                </button>
+                            </div>
+
+                            <div id="e_list_anggota_keluarga"></div>
+                        </div>
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-keluar" data-bs-dismiss="modal">Batal</button>
@@ -235,6 +318,94 @@
                         </button>
                     </div>
                 </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="modal_anggota_keluarga" tabindex="-1" aria-labelledby="modalAnggotaKeluargaTitle"
+        aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header bg-info">
+                    <h4 class="modal-title" id="modalAnggotaKeluargaTitle">
+                        <i class="fas fa-users mr-2"></i>Anggota Keluarga
+                    </h4>
+                    <button type="button" class="close" data-bs-dismiss="modal" aria-label="Tutup">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <p id="anggota_keluarga_info" class="text-muted mb-3"></p>
+                    <form id="frm_edit_anggota_keluarga" class="card card-body bg-light d-none mb-3">
+                        <input type="hidden" name="id_anggota_keluarga" id="edit_id_anggota_keluarga">
+                        <div class="row">
+                            <div class="form-group col-md-4">
+                                <label for="edit_hubungan_anggota">Hubungan Keluarga</label>
+                                <select name="hubungan" id="edit_hubungan_anggota" class="form-control" required>
+                                    <option value="">Pilih...</option>
+                                    <option value="Istri">Istri</option>
+                                    <option value="Suami">Suami</option>
+                                    <option value="Anak">Anak</option>
+                                    <option value="Orang Tua">Orang Tua</option>
+                                    <option value="Lainnya">Lainnya</option>
+                                </select>
+                            </div>
+                            <div class="form-group col-md-8">
+                                <label for="edit_nama_anggota">Nama Lengkap</label>
+                                <input type="text" name="nama" id="edit_nama_anggota" class="form-control"
+                                    required>
+                            </div>
+                            <div class="form-group col-md-6">
+                                <label for="edit_nik_anggota">No KTP / NIK</label>
+                                <input type="text" name="nik" id="edit_nik_anggota" class="form-control"
+                                    maxlength="16" pattern="[0-9]{16}" inputmode="numeric"
+                                    title="NIK harus terdiri dari 16 angka" required>
+                            </div>
+                            <div class="form-group col-md-3">
+                                <label for="edit_jk_anggota">Jenis Kelamin</label>
+                                <select name="jk" id="edit_jk_anggota" class="form-control" required>
+                                    <option value="">Pilih...</option>
+                                    <option value="L">Laki-laki</option>
+                                    <option value="P">Perempuan</option>
+                                </select>
+                            </div>
+                            <div class="form-group col-md-3">
+                                <label for="edit_tanggal_lahir_anggota">Tanggal Lahir</label>
+                                <input type="date" name="tanggal_lahir" id="edit_tanggal_lahir_anggota"
+                                    class="form-control" required>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <button type="button" class="btn btn-keluar btn-sm" id="btn_batal_edit_anggota">
+                                Batal
+                            </button>
+                            <button type="submit" class="btn btn-update btn-sm" id="btn_simpan_edit_anggota">
+                                <i class="fas fa-save mr-1"></i> Simpan Perubahan
+                            </button>
+                        </div>
+                    </form>
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Nama</th>
+                                    <th>No KTP / NIK</th>
+                                    <th>Hubungan</th>
+                                    <th>JK</th>
+                                    <th>Tanggal Lahir</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tb_anggota_keluarga">
+                                <tr>
+                                    <td colspan="7" class="text-center text-muted">Pilih warga untuk melihat anggota
+                                        keluarga.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
