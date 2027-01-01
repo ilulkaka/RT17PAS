@@ -25,7 +25,7 @@ class DatasController extends Controller
         if ($cekDouble > 0) {
             return [
                 'success' => false,
-                'message' => 'Data sudah ada.',
+                'message' => 'No Blok Rumah sudah digunakan.',
             ];
         }
 

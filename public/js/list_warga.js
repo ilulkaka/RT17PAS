@@ -559,7 +559,7 @@ function getListWarga() {
             responsive: false,
             processing: true,
             serverSide: true,
-            searching: false,
+            searching: true,
             ordering: false,
             ajax: {
                 url: APP_BACKEND + "datas/list_warga",
