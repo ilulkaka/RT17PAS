@@ -9,15 +9,10 @@ class TelegramRegistrationInput
      */
     public function parse(string $text): ?array
     {
-        $lines = preg_split('/\R/', trim($text));
+        $text = trim($text);
+        $pattern = '/^(08[0-9]{8,11})(?:\h*-\h*|\h+)([A-Z][0-9]{2}\/[0-9]{2})$/i';
 
-        if (count($lines) === 2) {
-            $phoneLine = preg_replace('/^No\s*HP\s*:\s*/i', '', trim($lines[0]));
-            $blockLine = preg_replace('/^Blok\s*:\s*/i', '', trim($lines[1]));
-            $text = trim($phoneLine).' '.trim($blockLine);
-        }
-
-        if (! preg_match('/^(08[0-9]{8,11})\s+([A-Z][0-9]{2}\/[0-9]{2})$/i', $text, $matches)) {
+        if (! preg_match($pattern, $text, $matches)) {
             return null;
         }
 

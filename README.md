@@ -51,8 +51,7 @@ mengarah ke aplikasi Laravel yang memproses webhook.
    php artisan telegram:set-webhook
    ```
    Command memverifikasi endpoint publik setelah mendaftarkan webhook.
-4. Buka bot di Telegram lalu kirim `/start`. Masukkan data dalam dua baris:
+4. Buka bot di Telegram lalu kirim `/start`. Masukkan data dalam satu baris:
    ```text
-   No HP: 081234567890
-   Blok: A00/00
+   08100000000 - A00/00
    ```

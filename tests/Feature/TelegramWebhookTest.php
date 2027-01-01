@@ -35,7 +35,7 @@ class TelegramWebhookTest extends TestCase
             return str_ends_with($request->url(), '/sendMessage')
                 && $request['chat_id'] === 12345
                 && str_contains($request['text'], 'Selamat Datang')
-                && str_contains($request['text'], "No HP: 081234567890\nBlok: A00/00");
+                && str_contains($request['text'], '08100000000 - A00/00');
         });
     }
 

@@ -72,9 +72,9 @@ class TelegramUpdateProcessor
 
         if (preg_match('/^\/start(?:@[A-Za-z0-9_]+)?(?:\s|$)/i', $text)) {
             $reply = "👋 Selamat Datang Warga RT 17 !\n\n"
-                ."Silakan kirim Nomor HP dan Blok Rumah Anda dalam dua baris:\n\n"
-                ."No HP: 081234567890\n"
-                ."Blok: A00/00\n\n"
+                ."Silakan masukkan Nomor HP dan Blok Rumah dalam satu baris.\n\n"
+                ."Contoh:\n"
+                ."08100000000 - A00/00\n\n"
                 .'Pastikan nomor HP dan blok rumah sesuai dengan data warga.';
 
             $this->sendMessage($chatId, $reply);
@@ -88,9 +88,8 @@ class TelegramUpdateProcessor
             $this->sendMessage(
                 $chatId,
                 "❌ Format tidak sesuai.\n\n"
-                ."Gunakan format dua baris:\n"
-                ."No HP: 081234567890\n"
-                .'Blok: A00/00'
+                ."Gunakan format satu baris:\n"
+                .'08100000000 - A00/00'
             );
 
             return true;
