@@ -2,10 +2,14 @@
 
 namespace Tests\Feature;
 
+use Carbon\Carbon;
 use Illuminate\Console\Command;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Mockery;
 use Tests\TestCase;
 
 class TelegramWebhookTest extends TestCase
@@ -20,6 +24,11 @@ class TelegramWebhookTest extends TestCase
         Http::fake([
             'https://api.telegram.org/*' => Http::response(['ok' => true], 200),
         ]);
+
+        $query = Mockery::mock(Builder::class);
+        $query->shouldReceive('where')->with('chat_id', 12345)->once()->andReturnSelf();
+        $query->shouldReceive('first')->once()->andReturn(null);
+        DB::shouldReceive('table')->with('tb_warga')->once()->andReturn($query);
 
         $response = $this->postJson('/api/telegram/webhook', [
             'message' => [
@@ -36,6 +45,148 @@ class TelegramWebhookTest extends TestCase
                 && $request['chat_id'] === 12345
                 && str_contains($request['text'], 'Selamat Datang')
                 && str_contains($request['text'], '08100000000 - A00/00');
+        });
+    }
+
+    public function test_start_shows_the_inline_menu_for_a_registered_resident(): void
+    {
+        config([
+            'services.telegram.bot_token' => 'test-token',
+            'services.telegram.webhook_secret' => 'test-secret',
+        ]);
+
+        Http::fake([
+            'https://api.telegram.org/*' => Http::response(['ok' => true], 200),
+        ]);
+
+        $query = Mockery::mock(Builder::class);
+        $query->shouldReceive('where')->with('chat_id', 12345)->once()->andReturnSelf();
+        $query->shouldReceive('first')->once()->andReturn((object) [
+            'chat_id' => 12345,
+            'blok' => 'A00/00',
+        ]);
+        DB::shouldReceive('table')->with('tb_warga')->once()->andReturn($query);
+
+        $this->postJson('/api/telegram/webhook', [
+            'message' => [
+                'chat' => ['id' => 12345, 'type' => 'private'],
+                'text' => '/start',
+            ],
+        ], [
+            'X-Telegram-Bot-Api-Secret-Token' => 'test-secret',
+        ])->assertOk();
+
+        Http::assertSent(function (Request $request): bool {
+            return str_ends_with($request->url(), '/sendMessage')
+                && $request['chat_id'] === 12345
+                && $request['reply_markup']['inline_keyboard'][0][0]['callback_data'] === 'cek_tagihan'
+                && $request['reply_markup']['inline_keyboard'][1][0]['callback_data'] === 'riwayat'
+                && $request['reply_markup']['inline_keyboard'][2][0]['callback_data'] === 'status_iuran'
+                && $request['reply_markup']['inline_keyboard'][3][0]['callback_data'] === 'hubungi_pengurus';
+        });
+    }
+
+    public function test_cek_tagihan_callback_reports_unpaid_period_and_amount(): void
+    {
+        Carbon::setTestNow('2027-03-15 12:00:00');
+        config([
+            'services.telegram.bot_token' => 'test-token',
+            'services.telegram.webhook_secret' => 'test-secret',
+            'services.telegram.monthly_fee' => 15000,
+        ]);
+
+        Http::fake([
+            'https://api.telegram.org/*' => Http::response(['ok' => true], 200),
+        ]);
+
+        $residentQuery = Mockery::mock(Builder::class);
+        $residentQuery->shouldReceive('where')->with('chat_id', 12345)->once()->andReturnSelf();
+        $residentQuery->shouldReceive('first')->once()->andReturn((object) [
+            'chat_id' => 12345,
+            'blok' => 'A00/00',
+        ]);
+
+        $paymentQuery = Mockery::mock(Builder::class);
+        $paymentQuery->shouldReceive('where')->with('blok', 'A00/00')->once()->andReturnSelf();
+        $paymentQuery->shouldReceive('whereBetween')
+            ->with('periode', ['2027-01-01', '2027-12-31'])
+            ->once()
+            ->andReturnSelf();
+        $paymentQuery->shouldReceive('orderBy')->with('periode')->once()->andReturnSelf();
+        $paymentQuery->shouldReceive('get')
+            ->with(['periode', 'tgl_bayar', 'nominal'])
+            ->once()
+            ->andReturn(collect([(object) ['periode' => '2027-01-01']]));
+
+        DB::shouldReceive('table')->with('tb_warga')->once()->andReturn($residentQuery);
+        DB::shouldReceive('table')->with('tb_iuran')->once()->andReturn($paymentQuery);
+
+        $this->postJson('/api/telegram/webhook', [
+            'callback_query' => [
+                'id' => 'callback-1',
+                'data' => 'cek_tagihan',
+                'message' => [
+                    'chat' => ['id' => 12345, 'type' => 'private'],
+                ],
+            ],
+        ], [
+            'X-Telegram-Bot-Api-Secret-Token' => 'test-secret',
+        ])->assertOk()->assertJson(['ok' => true]);
+
+        Http::assertSent(function (Request $request): bool {
+            return str_ends_with($request->url(), '/answerCallbackQuery')
+                && $request['callback_query_id'] === 'callback-1';
+        });
+        Http::assertSent(function (Request $request): bool {
+            return str_ends_with($request->url(), '/sendMessage')
+                && str_contains($request['text'], '02/2027, 03/2027')
+                && str_contains($request['text'], 'Total tagihan: Rp 30.000');
+        });
+
+        Carbon::setTestNow();
+    }
+
+    public function test_hubungi_pengurus_callback_lists_active_phone_numbers(): void
+    {
+        config([
+            'services.telegram.bot_token' => 'test-token',
+            'services.telegram.webhook_secret' => 'test-secret',
+        ]);
+
+        Http::fake([
+            'https://api.telegram.org/*' => Http::response(['ok' => true], 200),
+        ]);
+
+        $residentQuery = Mockery::mock(Builder::class);
+        $residentQuery->shouldReceive('where')->with('chat_id', 12345)->once()->andReturnSelf();
+        $residentQuery->shouldReceive('first')->once()->andReturn((object) [
+            'chat_id' => 12345,
+            'blok' => 'A00/00',
+        ]);
+
+        $pengurusQuery = Mockery::mock(Builder::class);
+        $pengurusQuery->shouldReceive('where')->with('status', 'Aktif')->once()->andReturnSelf();
+        $pengurusQuery->shouldReceive('whereNotNull')->with('no_telp')->once()->andReturnSelf();
+        $pengurusQuery->shouldReceive('pluck')->with('no_telp')->once()->andReturn(collect(['08123456789']));
+
+        DB::shouldReceive('table')->with('tb_warga')->once()->andReturn($residentQuery);
+        DB::shouldReceive('table')->with('tb_pengurus')->once()->andReturn($pengurusQuery);
+
+        $this->postJson('/api/telegram/webhook', [
+            'callback_query' => [
+                'id' => 'callback-contact',
+                'data' => 'hubungi_pengurus',
+                'message' => [
+                    'chat' => ['id' => 12345, 'type' => 'private'],
+                ],
+            ],
+        ], [
+            'X-Telegram-Bot-Api-Secret-Token' => 'test-secret',
+        ])->assertOk()->assertJson(['ok' => true]);
+
+        Http::assertSent(function (Request $request): bool {
+            return str_ends_with($request->url(), '/sendMessage')
+                && str_contains($request['text'], '08123456789');
         });
     }
 
@@ -81,7 +232,8 @@ class TelegramWebhookTest extends TestCase
         Http::assertSent(function (Request $request): bool {
             return str_ends_with($request->url(), '/setWebhook')
                 && $request['url'] === 'https://rt17pas.example.com/api/telegram/webhook'
-                && $request['secret_token'] === 'test-secret';
+                && $request['secret_token'] === 'test-secret'
+                && $request['allowed_updates'] === ['message', 'callback_query'];
         });
         Http::assertSent(function (Request $request): bool {
             return $request->url() === 'https://rt17pas.example.com/api/telegram/webhook'
@@ -208,6 +360,7 @@ class TelegramWebhookTest extends TestCase
             ->with('Telegram update received.', [
                 'update_id' => null,
                 'has_message' => true,
+                'has_callback_query' => false,
             ]);
         Log::shouldReceive('error')
             ->once()

@@ -39,6 +39,7 @@ mengarah ke aplikasi Laravel yang memproses webhook.
    APP_URL=https://domain-publik-anda
    TELEGRAM_BOT_TOKEN=token-dari-BotFather
    TELEGRAM_WEBHOOK_SECRET=secret-acak
+   TELEGRAM_MONTHLY_FEE=15000
    ```
    `TELEGRAM_BOT_TOKEN` dan `TELEGRAM_WEBHOOK_SECRET` harus tersedia pada runtime
    aplikasi yang menerima webhook. Mengubah `.env` lokal tidak mengubah environment
@@ -57,3 +58,7 @@ mengarah ke aplikasi Laravel yang memproses webhook.
    ```
    Setelah input iuran berhasil, chat Telegram terdaftar pada blok tersebut menerima
    tanggal pembayaran, periode yang tersimpan, blok rumah, dan total nominal.
+   Warga yang sudah terdaftar juga mendapat menu untuk cek tagihan, melihat riwayat
+   dan status iuran tahun berjalan, serta melihat nomor telepon pengurus aktif.
+   Tagihan dihitung dari periode tahun berjalan yang belum dibayar dikalikan
+   `TELEGRAM_MONTHLY_FEE` (default Rp15.000 per bulan).

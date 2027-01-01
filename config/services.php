@@ -38,6 +38,7 @@ return [
     'telegram' => [
         'bot_token' => env('TELEGRAM_BOT_TOKEN'),
         'webhook_secret' => env('TELEGRAM_WEBHOOK_SECRET'),
+        'monthly_fee' => env('TELEGRAM_MONTHLY_FEE', 15000),
     ],
 
 ];
