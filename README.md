@@ -55,3 +55,5 @@ mengarah ke aplikasi Laravel yang memproses webhook.
    ```text
    08100000000 - A00/00
    ```
+   Setelah input iuran berhasil, chat Telegram terdaftar pada blok tersebut menerima
+   tanggal pembayaran, periode yang tersimpan, blok rumah, dan total nominal.

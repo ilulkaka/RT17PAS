@@ -7,10 +7,14 @@ use App\Models\BeginningModel;
 use App\Models\IuranWargaModel;
 use App\Models\LogModel;
 use App\Models\LpjModel;
+use App\Models\WargaModel;
+use App\Services\IuranTelegramNotifier;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
 class KeuanganController extends Controller
@@ -139,7 +143,7 @@ class KeuanganController extends Controller
         return $pdf->stream('Laporan_LPJ.pdf');
     }
 
-    public function insIuranWarga(Request $request)
+    public function insIuranWarga(Request $request, IuranTelegramNotifier $telegramNotifier)
     {
         try {
             $request->validate([
@@ -179,6 +183,7 @@ class KeuanganController extends Controller
 
             $insertedCount = 0;
             $existingCount = 0;
+            $insertedPeriods = [];
 
             DB::transaction(function () use (
                 $awal,
@@ -189,7 +194,8 @@ class KeuanganController extends Controller
                 $inputor,
                 $id_lpj,
                 &$insertedCount,
-                &$existingCount
+                &$existingCount,
+                &$insertedPeriods
             ) {
                 $periode = $awal->copy();
 
@@ -213,6 +219,7 @@ class KeuanganController extends Controller
                             'inputor' => $inputor,
                         ]);
 
+                        $insertedPeriods[] = $periode->format('Y-m');
                         $insertedCount++;
                     }
 
@@ -233,6 +240,26 @@ class KeuanganController extends Controller
             });
 
             if ($insertedCount > 0) {
+                try {
+                    $chatIds = WargaModel::where('blok', $blok)
+                        ->whereNotNull('chat_id')
+                        ->pluck('chat_id')
+                        ->all();
+
+                    $telegramNotifier->notify(
+                        $chatIds,
+                        $tgl_bayar,
+                        $insertedPeriods,
+                        $blok,
+                        $insertedCount * $nominal
+                    );
+                } catch (QueryException $e) {
+                    Log::error('Failed to look up Telegram recipients for iuran notification.', [
+                        'exception' => get_class($e),
+                        'block' => $blok,
+                    ]);
+                }
+
                 return response()->json([
                     'success' => true,
                     'message' => 'Data iuran berhasil disimpan.',
