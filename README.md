@@ -28,3 +28,31 @@ Aplikasi web manajemen RT 17 Perum Pasuruan Anggun Sejahtera (Laravel 11 + Admin
    ```bash
    php artisan serve
    ```
+
+## Telegram Bot
+
+Bot menerima pesan melalui webhook. Telegram memerlukan URL HTTPS publik yang
+mengarah ke aplikasi Laravel yang memproses webhook.
+
+1. Atur variabel berikut di environment aplikasi:
+   ```dotenv
+   APP_URL=https://domain-publik-anda
+   TELEGRAM_BOT_TOKEN=token-dari-BotFather
+   TELEGRAM_WEBHOOK_SECRET=secret-acak
+   ```
+   `TELEGRAM_BOT_TOKEN` dan `TELEGRAM_WEBHOOK_SECRET` harus tersedia pada runtime
+   aplikasi yang menerima webhook. Mengubah `.env` lokal tidak mengubah environment
+   aplikasi hosting.
+2. Pastikan URL publik memakai HTTPS. Jika Laravel berjalan lokal, arahkan tunnel
+   HTTPS ke aplikasi lokal dan gunakan URL tunnel sebagai `APP_URL`.
+3. Bersihkan config cache pada runtime aplikasi, lalu daftarkan webhook:
+   ```bash
+   php artisan config:clear
+   php artisan telegram:set-webhook
+   ```
+   Command memverifikasi endpoint publik setelah mendaftarkan webhook.
+4. Buka bot di Telegram lalu kirim `/start`. Masukkan data dalam dua baris:
+   ```text
+   No HP: 081234567890
+   Blok: A00/00
+   ```
