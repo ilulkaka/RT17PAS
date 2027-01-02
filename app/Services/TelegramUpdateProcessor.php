@@ -47,7 +47,7 @@ class TelegramUpdateProcessor
             return true;
         }
 
-        if (preg_match('/^\/start(?:@[A-Za-z0-9_]+)?(?:\s|$)/i', $text)) {
+        if (preg_match('/^\/(?:start|menu)(?:@[A-Za-z0-9_]+)?(?:\s|$)/i', $text)) {
             try {
                 $warga = DB::table('tb_warga')->where('chat_id', $chatId)->first();
             } catch (QueryException $e) {
@@ -73,6 +73,22 @@ class TelegramUpdateProcessor
             $this->sendMessage($chatId, $reply);
 
             return true;
+        }
+
+        try {
+            $warga = DB::table('tb_warga')->where('chat_id', $chatId)->first();
+
+            if ($warga) {
+                return $this->showMenu($chatId);
+            }
+        } catch (QueryException $e) {
+            Log::error('Telegram could not look up the registered resident.', [
+                'exception' => get_class($e),
+            ]);
+
+            $this->sendMessage($chatId, 'Data warga belum dapat diperiksa. Silakan coba kembali nanti.');
+
+            return false;
         }
 
         $registration = $this->registrationInput->parse($text);

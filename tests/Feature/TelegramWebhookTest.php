@@ -86,6 +86,41 @@ class TelegramWebhookTest extends TestCase
         });
     }
 
+    public function test_registered_resident_text_shows_the_inline_menu_without_start(): void
+    {
+        config([
+            'services.telegram.bot_token' => 'test-token',
+            'services.telegram.webhook_secret' => 'test-secret',
+        ]);
+
+        Http::fake([
+            'https://api.telegram.org/*' => Http::response(['ok' => true], 200),
+        ]);
+
+        $query = Mockery::mock(Builder::class);
+        $query->shouldReceive('where')->with('chat_id', 12345)->once()->andReturnSelf();
+        $query->shouldReceive('first')->once()->andReturn((object) [
+            'chat_id' => 12345,
+            'blok' => 'A00/00',
+        ]);
+        DB::shouldReceive('table')->with('tb_warga')->once()->andReturn($query);
+
+        $this->postJson('/api/telegram/webhook', [
+            'message' => [
+                'chat' => ['id' => 12345, 'type' => 'private'],
+                'text' => 'menu',
+            ],
+        ], [
+            'X-Telegram-Bot-Api-Secret-Token' => 'test-secret',
+        ])->assertOk();
+
+        Http::assertSent(function (Request $request): bool {
+            return str_ends_with($request->url(), '/sendMessage')
+                && $request['chat_id'] === 12345
+                && $request['reply_markup']['inline_keyboard'][0][0]['callback_data'] === 'cek_tagihan';
+        });
+    }
+
     public function test_cek_tagihan_callback_reports_unpaid_period_and_amount(): void
     {
         Carbon::setTestNow('2027-03-15 12:00:00');
