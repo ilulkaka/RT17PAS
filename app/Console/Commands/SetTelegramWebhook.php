@@ -96,6 +96,37 @@ class SetTelegramWebhook extends Command
             return self::FAILURE;
         }
 
+        $commands = Http::acceptJson()
+            ->asJson()
+            ->timeout(15)
+            ->post("https://api.telegram.org/bot{$token}/setMyCommands", [
+                'commands' => [
+                    ['command' => 'menu', 'description' => 'Tampilkan menu iuran RT 17'],
+                    ['command' => 'start', 'description' => 'Mulai atau registrasi akun'],
+                ],
+            ]);
+
+        if (! $commands->successful() || ! $commands->json('ok')) {
+            $this->error('Webhook berhasil, tetapi menu perintah Telegram gagal dikonfigurasi.');
+            $this->line('Telegram: '.($commands->json('description') ?? 'Tidak ada keterangan.'));
+
+            return self::FAILURE;
+        }
+
+        $menuButton = Http::acceptJson()
+            ->asJson()
+            ->timeout(15)
+            ->post("https://api.telegram.org/bot{$token}/setChatMenuButton", [
+                'menu_button' => ['type' => 'commands'],
+            ]);
+
+        if (! $menuButton->successful() || ! $menuButton->json('ok')) {
+            $this->error('Daftar perintah berhasil, tetapi tombol menu Telegram gagal dikonfigurasi.');
+            $this->line('Telegram: '.($menuButton->json('description') ?? 'Tidak ada keterangan.'));
+
+            return self::FAILURE;
+        }
+
         $this->info('Telegram webhook berhasil didaftarkan dan endpoint terverifikasi.');
         $this->line('Webhook URL: '.$url);
 

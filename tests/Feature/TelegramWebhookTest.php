@@ -283,6 +283,17 @@ class TelegramWebhookTest extends TestCase
                 && $request->hasHeader('X-Telegram-Bot-Api-Secret-Token', 'test-secret')
                 && $request['update_id'] === 0;
         });
+        Http::assertSent(function (Request $request): bool {
+            return str_ends_with($request->url(), '/setMyCommands')
+                && $request['commands'][0] === [
+                    'command' => 'menu',
+                    'description' => 'Tampilkan menu iuran RT 17',
+                ];
+        });
+        Http::assertSent(function (Request $request): bool {
+            return str_ends_with($request->url(), '/setChatMenuButton')
+                && $request['menu_button'] === ['type' => 'commands'];
+        });
     }
 
     public function test_webhook_registration_reports_a_server_secret_mismatch(): void
