@@ -10,6 +10,8 @@ use Illuminate\Support\Facades\Log;
 
 class TelegramUpdateProcessor
 {
+    private const IURAN_START_YEAR = 2026;
+
     public function __construct(
         private TelegramRegistrationInput $registrationInput,
         private TelegramMessageSender $messageSender
@@ -253,13 +255,16 @@ class TelegramUpdateProcessor
         return true;
     }
 
-    private function getCurrentYearPayments(string $block)
+    private function getIuranPayments(string $block)
     {
-        $year = now()->year;
+        $endYear = max(self::IURAN_START_YEAR, (int) now()->year);
 
         return DB::table('tb_iuran')
             ->where('blok', $block)
-            ->whereBetween('periode', ["{$year}-01-01", "{$year}-12-31"])
+            ->whereBetween('periode', [
+                self::IURAN_START_YEAR.'-01-01',
+                "{$endYear}-12-31",
+            ])
             ->orderBy('periode')
             ->get(['periode', 'tgl_bayar', 'nominal']);
     }
@@ -267,35 +272,35 @@ class TelegramUpdateProcessor
     private function getOutstandingMessage(object $warga): string
     {
         $now = now();
-        $monthsDue = range(1, (int) $now->month);
-        $paidMonths = $this->getCurrentYearPayments($warga->blok)
-            ->map(static fn ($payment) => (int) Carbon::parse($payment->periode)->format('n'))
+        $monthsDue = $this->getDuePeriods($now);
+        $paidPeriods = $this->getIuranPayments($warga->blok)
+            ->map(static fn ($payment) => Carbon::parse($payment->periode)->format('Y-m'))
             ->unique()
             ->all();
-        $unpaidMonths = array_values(array_diff($monthsDue, $paidMonths));
+        $unpaidPeriods = array_values(array_diff($monthsDue, $paidPeriods));
 
-        if (! $unpaidMonths) {
-            return "✅ Tidak ada tagihan tertunggak untuk blok {$warga->blok} sampai periode saat ini.";
+        if (! $unpaidPeriods) {
+            return "✅ Tidak ada tagihan tertunggak untuk blok {$warga->blok} sejak tahun 2026 sampai periode saat ini.";
         }
 
         $periods = array_map(
-            static fn (int $month) => Carbon::createFromDate($now->year, $month, 1)->format('m/Y'),
-            $unpaidMonths
+            static fn (string $period) => Carbon::createFromFormat('Y-m', $period)->format('m/Y'),
+            $unpaidPeriods
         );
         $monthlyFee = (float) config('services.telegram.monthly_fee', 15000);
 
         return "💰 Tagihan Iuran Blok {$warga->blok}\n\n"
             .'Periode belum dibayar: '.implode(', ', $periods)."\n"
-            .'Jumlah bulan: '.count($unpaidMonths)."\n"
-            .'Total tagihan: Rp '.number_format(count($unpaidMonths) * $monthlyFee, 0, ',', '.');
+            .'Jumlah bulan: '.count($unpaidPeriods)."\n"
+            .'Total tagihan: Rp '.number_format(count($unpaidPeriods) * $monthlyFee, 0, ',', '.');
     }
 
     private function getHistoryMessage(object $warga): string
     {
-        $payments = $this->getCurrentYearPayments($warga->blok);
+        $payments = $this->getIuranPayments($warga->blok);
 
         if ($payments->isEmpty()) {
-            return "Belum ada riwayat pembayaran iuran untuk blok {$warga->blok} tahun ".now()->year.'.';
+            return "Belum ada riwayat pembayaran iuran untuk blok {$warga->blok} sejak tahun 2026.";
         }
 
         $rows = $payments->map(static function ($payment): string {
@@ -304,27 +309,42 @@ class TelegramUpdateProcessor
                 .' — Rp '.number_format((float) $payment->nominal, 0, ',', '.');
         });
 
-        return "📋 Riwayat Pembayaran Blok {$warga->blok} Tahun ".now()->year."\n\n"
+        return "📋 Riwayat Pembayaran Blok {$warga->blok} Sejak Tahun 2026\n\n"
             .$rows->implode("\n");
     }
 
     private function getStatusMessage(object $warga): string
     {
         $now = now();
-        $monthsDue = range(1, (int) $now->month);
-        $paidMonths = $this->getCurrentYearPayments($warga->blok)
-            ->map(static fn ($payment) => (int) Carbon::parse($payment->periode)->format('n'))
+        $monthsDue = $this->getDuePeriods($now);
+        $paidPeriods = $this->getIuranPayments($warga->blok)
+            ->map(static fn ($payment) => Carbon::parse($payment->periode)->format('Y-m'))
             ->unique()
             ->all();
-        $paidDueMonths = count(array_intersect($monthsDue, $paidMonths));
+        $paidDueMonths = count(array_intersect($monthsDue, $paidPeriods));
         $unpaidCount = count($monthsDue) - $paidDueMonths;
         $monthlyFee = (float) config('services.telegram.monthly_fee', 15000);
 
-        return "📊 Status Iuran Blok {$warga->blok} Tahun {$now->year}\n\n"
+        return "📊 Status Iuran Blok {$warga->blok} Sejak Tahun 2026\n\n"
             .'Periode sampai saat ini: '.count($monthsDue)." bulan\n"
             ."Sudah dibayar: {$paidDueMonths} bulan\n"
             ."Belum dibayar: {$unpaidCount} bulan\n"
             .'Sisa tagihan: Rp '.number_format($unpaidCount * $monthlyFee, 0, ',', '.');
+    }
+
+    private function getDuePeriods(Carbon $now): array
+    {
+        $periods = [];
+
+        for ($year = self::IURAN_START_YEAR; $year <= $now->year; $year++) {
+            $monthLimit = $year === $now->year ? (int) $now->month : 12;
+
+            for ($month = 1; $month <= $monthLimit; $month++) {
+                $periods[] = sprintf('%04d-%02d', $year, $month);
+            }
+        }
+
+        return $periods;
     }
 
     private function getPengurusMessage(): string

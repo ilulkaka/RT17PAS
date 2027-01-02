@@ -109,14 +109,22 @@ class TelegramWebhookTest extends TestCase
         $paymentQuery = Mockery::mock(Builder::class);
         $paymentQuery->shouldReceive('where')->with('blok', 'A00/00')->once()->andReturnSelf();
         $paymentQuery->shouldReceive('whereBetween')
-            ->with('periode', ['2027-01-01', '2027-12-31'])
+            ->with('periode', ['2026-01-01', '2027-12-31'])
             ->once()
             ->andReturnSelf();
         $paymentQuery->shouldReceive('orderBy')->with('periode')->once()->andReturnSelf();
         $paymentQuery->shouldReceive('get')
             ->with(['periode', 'tgl_bayar', 'nominal'])
             ->once()
-            ->andReturn(collect([(object) ['periode' => '2027-01-01']]));
+            ->andReturn(collect(array_merge(
+                array_map(
+                    static fn (int $month) => (object) [
+                        'periode' => sprintf('2026-%02d-01', $month),
+                    ],
+                    range(1, 12)
+                ),
+                [(object) ['periode' => '2027-01-01']]
+            )));
 
         DB::shouldReceive('table')->with('tb_warga')->once()->andReturn($residentQuery);
         DB::shouldReceive('table')->with('tb_iuran')->once()->andReturn($paymentQuery);
